@@ -1,5 +1,17 @@
 # AquaTrack · Pro Swim Tracker
 
+## 🌐 在线网站直达 / Live Demo（点此直接进入网站，无需下载）
+
+### 👉 **[点击这里打开 AquaTrack 网站](https://jackliang2024-bot.github.io/pro-swim-tracker/)**
+### 👉 **[https://jackliang2024-bot.github.io/pro-swim-tracker/](https://jackliang2024-bot.github.io/pro-swim-tracker/)**
+
+> **为什么点 `.bat` 只会看到代码？**
+> GitHub 网页是代码仓库，点任何文件（如 `启动AquaTrack.bat`）都只是在**在线预览源代码**，不会运行它。
+> - **想直接用网站**：点上面蓝色的在线网址即可（手机、电脑都能打开，可收藏/分享）。
+> - **`.bat` 怎么用**：它只在你自己的 Windows 电脑上生效——先把整个仓库下载/克隆到本地（**Code → Download ZIP**，解压后双击 `启动AquaTrack.bat`），它会在你电脑上启动本地服务器并自动打开浏览器进入网站。
+
+---
+
 一个纯前端的游泳训练与比赛平台：包含成绩与 PB 管理、配速换算、泳姿标准、训练日志、3D 比赛模拟器（Race Simulator）以及保护隐私的本地 AI 动作分析。无需构建步骤、无需后端服务器即可运行；托管到 **GitHub Pages** 即可直接上线。
 
 > 纯静态网站（HTML / CSS / 原生 ES Modules JavaScript），总运行文件约 **23 MB**，最大单文件约 **15.4 MB**，远低于 GitHub 100 MB 单文件限制（也低于网页上传 25 MB 限制）。
