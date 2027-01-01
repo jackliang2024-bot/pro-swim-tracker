@@ -1,0 +1,11 @@
+{
+  "name": "aquatrack-pro-swim-tracker",
+  "version": "1.0.0",
+  "description": "AquaTrack — Pro Swim Tracker with 3D Race Simulator and AI Motion Analysis",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  }
+}

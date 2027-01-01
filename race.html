@@ -1,0 +1,2106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AquaTrack · 3D Race Simulator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23061322'/%3E%3Cpath d='M8 24c6-6 12-6 18 0s12 6 18 0 10-4 12-2' fill='none' stroke='%2322d3ee' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M8 40c6-6 12-6 18 0s12 6 18 0 10-4 12-2' fill='none' stroke='%2338bdf8' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
+<style>
+  :root{ color-scheme:dark; --cyan:#38bdf8; --deep:#061322; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; overflow:hidden; font-family:"Segoe UI","Microsoft YaHei",system-ui,Arial,sans-serif; color:#e2e8f0; background:#061322; }
+  html:fullscreen,body:fullscreen{ width:100%; height:100%; }
+  #stage{ position:fixed; inset:0; }
+  #stage canvas{ display:block; }
+
+  /* Collapsible left control panel */
+  #panel{ position:absolute; left:16px; top:16px; bottom:16px; width:296px; z-index:10;
+    background:rgba(6,16,30,.86); border:1px solid rgba(56,189,248,.28); border-radius:18px;
+    backdrop-filter:blur(14px); box-shadow:0 18px 50px rgba(0,0,0,.4);
+    display:flex; flex-direction:column; padding:16px; transition:transform .34s cubic-bezier(.2,.8,.2,1), opacity .25s; overflow-y:auto; }
+  #panel.collapsed{ transform:translateX(calc(-100% - 24px)); opacity:0; pointer-events:none; }
+  #panelTab{ position:absolute; left:16px; top:20px; z-index:11; display:none;
+    background:rgba(6,16,30,.9); border:1px solid rgba(56,189,248,.4); color:#7dd3fc;
+    border-radius:12px; padding:9px 13px; font-weight:700; font-size:13px; cursor:pointer; backdrop-filter:blur(10px); }
+  #panelTab.show{ display:block; }
+  .brand{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .logo{ width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,#0284c7,#06b6d4);
+    display:grid; place-items:center; font-size:18px; color:#04121f; font-weight:900; box-shadow:0 0 18px rgba(34,211,238,.35); }
+  .brand h1{ margin:0; font-size:18px; letter-spacing:.04em; }
+  .brand small{ display:block; font-size:10px; letter-spacing:.14em; color:#7dd3fc; text-transform:uppercase; }
+  .collapse{ margin-left:auto; background:rgba(15,38,60,.8); border:1px solid rgba(56,189,248,.3); color:#9dd8f5;
+    width:32px; height:32px; border-radius:9px; cursor:pointer; font-size:16px; }
+  .collapse:hover{ border-color:#38bdf8; color:#fff; }
+  .sec{ margin-top:14px; }
+  .lbl{ font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:#7c93ad; font-weight:800; margin-bottom:8px; }
+  .seg{ display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+  .seg button{ cursor:pointer; padding:8px 2px; border-radius:9px; border:1px solid rgba(71,85,105,.55);
+    background:rgba(11,27,45,.75); color:#a8c4dc; font-size:12px; font-weight:700; transition:.15s; }
+  .seg button.active{ background:linear-gradient(135deg,#0284c7,#06b6d4); color:#fff; border-color:#67e8f9; box-shadow:0 0 12px rgba(2,132,199,.45); }
+  .courseSeg{ grid-template-columns:repeat(3,1fr); }
+  .courseSeg button{ font-size:11.5px; }
+  .chips{ display:flex; gap:5px; flex-wrap:wrap; }
+  .chips button{ cursor:pointer; padding:6px 7px; border-radius:8px; border:1px solid rgba(71,85,105,.55);
+    background:rgba(11,27,45,.75); color:#a8c4dc; font-size:11.5px; font-weight:700; white-space:nowrap; }
+  .chips button.active{ background:rgba(8,145,178,.28); border-color:#38bdf8; color:#e0f2fe; }
+  .row{ display:flex; align-items:center; gap:8px; margin-top:9px; }
+  .row label{ font-size:12px; color:#94a3b8; white-space:nowrap; }
+  input[type=number],input[type=text]{ background:rgba(2,10,22,.75); border:1px solid rgba(71,85,105,.6); border-radius:9px;
+    color:#e2e8f0; padding:7px 9px; font-size:13px; width:100%; font-weight:600; }
+  input:focus{ outline:none; border-color:#38bdf8; }
+  .laneCard{ background:rgba(12,30,50,.7); border:1px solid rgba(71,85,105,.4); border-radius:12px; padding:10px; margin-top:8px; }
+  .laneTop{ display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+  .dot{ width:9px; height:9px; border-radius:50%; flex:none; }
+  .laneTop .dot{ margin-left:0!important; }
+  .laneTop b{ font-size:13px; }
+  .laneTop .laneTag{ font-size:10px; color:#7c93ad; margin-left:auto; font-weight:800; letter-spacing:.04em; }
+  .actions{ display:flex; flex-direction:column; gap:8px; margin-top:16px; }
+  .primary{ cursor:pointer; border:0; border-radius:11px; padding:11px; font-size:15px; font-weight:800; color:#04121f;
+    background:linear-gradient(135deg,#67e8f9,#22d3ee); box-shadow:0 6px 20px rgba(34,211,238,.3); }
+  .primary:hover{ filter:brightness(1.08); }
+  .secondary{ display:flex; gap:8px; }
+  .secondary button{ flex:1; cursor:pointer; padding:9px; border-radius:10px; border:1px solid rgba(71,85,105,.6);
+    background:rgba(2,10,22,.7); color:#cbd5e1; font-weight:700; font-size:13px; }
+  .secondary button:hover{ border-color:#38bdf8; color:#fff; }
+  .secondary button:disabled{ opacity:.45; cursor:default; border-color:rgba(71,85,105,.4); color:#64748b; }
+  .foot{ margin-top:auto; padding-top:14px; font-size:11px; color:#648096; line-height:1.5; }
+  .pbBtn{ width:100%; margin-top:10px; cursor:pointer; border:1px solid rgba(251,191,36,.5); border-radius:10px;
+    padding:9px 10px; background:rgba(251,191,36,.1); color:#fde68a; font-size:12px; font-weight:800; }
+  .pbBtn:hover{ background:rgba(251,191,36,.18); border-color:#fbbf24; }
+  #pbInfo{ margin-top:7px; color:#8299b2; font-size:10.5px; line-height:1.5; }
+  #hudSplit{ min-height:28px; margin:-3px 0 8px; color:#a5b4c8; font-size:10.5px; line-height:1.45; }
+
+  #results{ position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+    padding:22px; background:rgba(1,6,15,.76); backdrop-filter:blur(10px); }
+  #results.hidden{ display:none; }
+  .resultCard{ width:min(760px,96vw); max-height:92vh; overflow:hidden; display:flex; flex-direction:column;
+    border:1px solid rgba(56,189,248,.35); border-radius:20px; background:rgba(5,16,31,.97);
+    box-shadow:0 28px 90px rgba(0,0,0,.58); padding:20px; }
+  .resultTop{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .resultTop h2{ margin:0; font-size:21px; letter-spacing:.03em; }
+  .resultTop p{ margin:5px 0 0; color:#7dd3fc; font-size:11px; letter-spacing:.08em; }
+  #btnCloseResults{ cursor:pointer; width:32px; height:32px; border-radius:9px; border:1px solid #334155;
+    background:#0b1729; color:#cbd5e1; font-size:20px; }
+  .resultSummary{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:16px 0 12px; }
+  .resultRacer{ cursor:pointer; text-align:left; border:1px solid #263b55; border-radius:13px; padding:12px;
+    background:#09172a; color:#cbd5e1; }
+  .resultRacer.active{ border-color:#38bdf8; background:rgba(14,116,144,.18); }
+  .resultRacer span{ display:block; font-size:11px; font-weight:800; }
+  .resultRacer strong{ display:block; margin-top:4px; color:#fff; font:800 26px Consolas,monospace; }
+  .resultRacer small{ display:block; margin-top:3px; color:#7c93ad; font-size:10px; }
+  .resultTools{ display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+  #splitCaption{ flex:1; color:#94a3b8; font-size:11px; }
+  #btnSaveResult{ cursor:pointer; border:0; border-radius:10px; padding:9px 13px; background:#22d3ee;
+    color:#04121f; font-size:11px; font-weight:900; white-space:nowrap; }
+  #btnSaveResult:disabled{ cursor:default; opacity:.58; }
+  #saveStatus{ min-height:16px; margin:-3px 0 7px; color:#6ee7b7; font-size:10.5px; text-align:right; }
+  .splitWrap{ min-height:120px; overflow:auto; border:1px solid #23344d; border-radius:12px; }
+  .splitWrap table{ width:100%; border-collapse:collapse; font:11px Consolas,"Segoe UI",monospace; }
+  .splitWrap th{ position:sticky; top:0; z-index:1; padding:9px 12px; background:#0c1b30; color:#7c93ad;
+    font-size:9.5px; letter-spacing:.06em; text-align:right; }
+  .splitWrap th:first-child,.splitWrap td:first-child{ text-align:left; }
+  .splitWrap td{ padding:7px 12px; border-top:1px solid rgba(51,65,85,.42); text-align:right; color:#cbd5e1; }
+  .splitWrap tr:last-child td{ color:#67e8f9; font-weight:800; background:rgba(34,211,238,.05); }
+  .deltaFast{ color:#6ee7b7!important; } .deltaSlow{ color:#fda4af!important; }
+  .resultNote{ margin:10px 0 0; color:#64748b; font-size:10.5px; line-height:1.45; }
+  @media(max-width:600px){ #results{padding:10px}.resultCard{padding:14px}.resultTools{align-items:flex-start;flex-direction:column}.resultSummary{gap:7px}.resultRacer strong{font-size:21px} }
+
+  /* Top-right race clock HUD */
+  #hud{ position:absolute; right:16px; top:16px; z-index:8; width:246px;
+    background:rgba(6,16,30,.82); border:1px solid rgba(56,189,248,.28); border-radius:16px;
+    padding:14px 16px; backdrop-filter:blur(12px); box-shadow:0 12px 34px rgba(0,0,0,.35); }
+  .hudStatus{ display:flex; align-items:center; gap:7px; font-size:11px; font-weight:700; color:#7dd3fc; letter-spacing:.06em; }
+  .hudStatus i{ width:7px; height:7px; border-radius:50%; background:#4ade80; box-shadow:0 0 8px #4ade80; flex:none; }
+  #hudClock{ font-family:"Consolas","Segoe UI",monospace; font-size:42px; font-weight:800; letter-spacing:-.02em; line-height:1.1; margin:4px 0 8px; font-variant-numeric:tabular-nums; }
+  #hudEvent{ font-size:11px; color:#94a3b8; letter-spacing:.06em; margin-bottom:10px; font-weight:700; }
+  .laneRow{ padding:7px 0; border-top:1px solid rgba(51,65,85,.55); }
+  .laneRow .lr{ display:flex; justify-content:space-between; font-size:12px; font-weight:700; gap:6px; }
+  .laneRow .lr em{ font-style:normal; color:#7c93ad; font-weight:600; font-size:11px; white-space:nowrap; }
+  .bar{ height:4px; border-radius:4px; background:rgba(30,41,59,.9); margin-top:5px; overflow:hidden; }
+  .bar i{ display:block; height:100%; border-radius:4px; }
+
+  /* Top-center view toolbar */
+  #topTools{ position:absolute; left:50%; top:14px; transform:translateX(-50%); z-index:12;
+    display:flex; align-items:center; gap:6px; padding:6px 8px; border-radius:14px;
+    background:rgba(6,16,30,.84); border:1px solid rgba(56,189,248,.28); backdrop-filter:blur(12px);
+    box-shadow:0 10px 30px rgba(0,0,0,.32); }
+  #topTools button{ cursor:pointer; border:1px solid rgba(71,85,105,.55); border-radius:9px; padding:7px 11px;
+    background:rgba(2,10,22,.65); color:#cbd5e1; font-size:12px; font-weight:800; white-space:nowrap; transition:.15s; }
+  #topTools button:hover{ border-color:#38bdf8; color:#fff; }
+  #topTools button.active{ background:linear-gradient(135deg,#0284c7,#06b6d4); color:#fff; border-color:#67e8f9; box-shadow:0 0 12px rgba(2,132,199,.35); }
+  #topTools .langBtn{ min-width:52px; letter-spacing:.03em; }
+
+  /* Bottom camera bar */
+  #camBar{ position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:9; max-width:calc(100vw - 32px);
+    display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; padding:7px 9px; border-radius:14px;
+    background:rgba(6,16,30,.82); border:1px solid rgba(56,189,248,.26); backdrop-filter:blur(10px); }
+  #camBar button{ cursor:pointer; border:1px solid rgba(71,85,105,.5); border-radius:9px; padding:7px 12px;
+    background:rgba(2,10,22,.6); color:#b6cce0; font-size:12px; font-weight:700; white-space:nowrap; }
+  #camBar button.active{ background:linear-gradient(135deg,#0284c7,#06b6d4); color:#fff; border-color:#67e8f9; }
+  #camBar .sep{ width:1px; height:20px; background:rgba(71,85,105,.5); margin:0 3px; }
+  .hint{ position:absolute; right:16px; bottom:74px; z-index:7; font-size:10.5px; color:#9fb6cc; pointer-events:none;
+    background:rgba(6,16,30,.7); border:1px solid rgba(71,85,105,.5); padding:5px 11px; border-radius:999px; }
+
+  /* Overhead swimmer lane + speed badges */
+  #tagsLayer{ position:fixed; inset:0; z-index:6; pointer-events:none; overflow:hidden; }
+  .swTag{ position:absolute; left:0; top:0; width:140px; padding:7px 10px 8px; border-radius:12px;
+    background:linear-gradient(165deg,rgba(7,20,38,.90),rgba(4,12,24,.84)); backdrop-filter:blur(8px);
+    border:1px solid color-mix(in srgb, var(--tc) 58%, rgba(255,255,255,.08));
+    box-shadow:0 8px 26px rgba(0,0,0,.45), 0 0 18px color-mix(in srgb, var(--tc) 20%, transparent);
+    transform:translate(-50%,-100%); transform-origin:50% 100%; will-change:transform; }
+  .swTag::before{ content:''; position:absolute; left:12px; right:12px; top:-1px; height:2px; border-radius:2px;
+    background:var(--tc); box-shadow:0 0 10px var(--tc); }
+  .swTagTop{ display:flex; align-items:center; gap:6px; margin-bottom:3px; }
+  .swTagLane{ background:var(--tc); color:#04121f; font:900 10.5px/1 "Consolas",monospace; padding:3px 5px; border-radius:5px; flex:none; }
+  .swTagName{ font-size:10px; font-weight:800; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0; }
+  .swTagVal{ display:flex; align-items:baseline; gap:4px; line-height:1.05; }
+  .swTagVal b{ font:900 21px/1 "Consolas","Segoe UI",monospace; color:#f8fafc; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .swTagVal small{ font-size:10px; font-weight:800; color:var(--tc); }
+  .swTagMeter{ height:3px; border-radius:3px; background:rgba(148,163,184,.16); margin-top:5px; overflow:hidden; }
+  .swTagMeter i{ display:block; height:100%; background:var(--tc); box-shadow:0 0 8px var(--tc); border-radius:3px; width:0%; }
+  .swTagStem{ position:absolute; left:50%; top:100%; width:2px; height:20px; transform:translateX(-50%);
+    background:linear-gradient(var(--tc), transparent); opacity:.8; border-radius:1px; }
+
+  #loading{ position:absolute; inset:0; z-index:30; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:14px; background:#061322; transition:opacity .4s; }
+  #loading.hidden{ opacity:0; pointer-events:none; }
+  .spin{ width:42px; height:42px; border-radius:50%; border:3px solid rgba(34,211,238,.2); border-top-color:#22d3ee; animation:sp 1s linear infinite; }
+  @keyframes sp{ to{ transform:rotate(360deg); } }
+
+  /* HD / show-quality additions */
+  #topTools{ width:max-content; max-width:calc(100vw - 32px); flex-wrap:wrap; justify-content:center; }
+  #camBar{ width:max-content; }
+  .swTagRank{ display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:16px; padding:0 4px;
+    border-radius:5px; background:rgba(148,163,184,.2); color:#cbd5e1; font:900 10.5px/1 "Consolas",monospace; flex:none; }
+  .swTag.isLeader{ border-color:rgba(251,191,36,.65); box-shadow:0 8px 26px rgba(0,0,0,.45), 0 0 22px rgba(251,191,36,.24); }
+  .swTag.isLeader .swTagRank{ background:linear-gradient(135deg,#fde047,#f59e0b); color:#1c1100; }
+  #uwTint{ position:fixed; inset:0; z-index:5; pointer-events:none; opacity:0; transition:opacity .28s ease;
+    background:radial-gradient(ellipse at 50% 42%, rgba(6,130,170,0.12) 20%, rgba(2,52,88,0.50) 100%); }
+  #raceBanner{ position:absolute; left:50%; top:72px; transform:translate(-50%,-10px); z-index:11; pointer-events:none;
+    opacity:0; transition:opacity .28s ease, transform .28s ease; padding:10px 22px; border-radius:999px; white-space:nowrap;
+    background:linear-gradient(135deg,rgba(6,24,44,.92),rgba(8,47,73,.88)); border:1px solid rgba(103,232,249,.55);
+    box-shadow:0 10px 34px rgba(34,211,238,.25); color:#ecfeff; font-weight:800; font-size:15px; letter-spacing:.04em;
+    backdrop-filter:blur(10px); max-width:calc(100vw - 40px); overflow:hidden; text-overflow:ellipsis; }
+  #raceBanner.show{ opacity:1; transform:translate(-50%,0); }
+  #raceBanner.finish{ border-color:rgba(251,191,36,.75); box-shadow:0 10px 36px rgba(251,191,36,.28); color:#fef3c7;
+    background:linear-gradient(135deg,rgba(40,26,4,.93),rgba(24,32,48,.92)); }
+  #raceBanner.go{ font-size:20px; letter-spacing:.14em; border-color:rgba(74,222,128,.8); color:#bbf7d0;
+    box-shadow:0 0 34px rgba(34,197,94,.4); }
+  @media(max-width:1100px){
+    #hud{ width:212px; padding:11px 13px; }
+    #hudClock{ font-size:34px; }
+    #topTools{ top:10px; gap:4px; padding:5px 7px; }
+    #topTools button{ padding:6px 7px; font-size:11px; }
+    #topTools .langBtn{ min-width:40px; }
+    #camBar button{ padding:6px 9px; font-size:11.5px; }
+  }
+
+  @media(max-width:760px){
+    #topTools{ left:50%; right:auto; top:52px; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 20px);
+      flex-wrap:nowrap; gap:4px; padding:4px 6px; border-radius:12px; }
+    #topTools button{ padding:5px 6px; font-size:11px; border-radius:8px; }
+    #topTools .langBtn{ min-width:30px; }
+    #panel{ left:8px; right:8px; top:8px; bottom:8px; width:auto; z-index:30; padding:14px; }
+    #panelTab{ left:10px; top:10px; z-index:31; padding:8px 10px; font-size:12px; }
+    #hud{ top:100px; right:10px; width:178px; padding:8px 10px; border-radius:12px; }
+    #hudClock{ font-size:25px; margin:2px 0 4px; }
+    #hudEvent{ font-size:9.5px; margin-bottom:5px; }
+    #hudSplit{ display:none; }
+    .laneRow{ padding:4px 0; }
+    .laneRow .lr{ font-size:11px; }
+    #camBar{ bottom:10px; max-width:calc(100vw - 20px); gap:4px; padding:5px 6px; }
+    #camBar button{ padding:6px 8px; font-size:11px; }
+    .hint{ display:none; }
+    #raceBanner{ font-size:12px; top:auto; bottom:112px; padding:8px 14px; max-width:calc(100vw - 24px); }
+  }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./race_assets/engine/three.module.js",
+               "three/addons/": "./race_assets/engine/" } }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="tagsLayer" aria-hidden="true"></div>
+
+<button id="panelTab" type="button" title="展开控制面板">☰ 比赛设置</button>
+<aside id="panel">
+  <div class="brand">
+    <div class="logo">≈</div>
+    <div><h1>AQUA RACE 3D</h1><small id="brandSub">3D 游泳比赛模拟</small></div>
+    <button class="collapse" id="btnCollapse" type="button" title="收起面板">«</button>
+  </div>
+
+  <div class="sec" style="margin-top:6px">
+    <div class="lbl" id="lblStroke">泳姿</div>
+    <div class="seg" id="strokeSeg">
+      <button type="button" data-s="freestyle" class="active">自由泳</button>
+      <button type="button" data-s="backstroke">仰泳</button>
+      <button type="button" data-s="breaststroke">蛙泳</button>
+      <button type="button" data-s="butterfly">蝶泳</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="lbl" id="lblCourse">泳池规格</div>
+    <div class="seg courseSeg" id="courseSeg">
+      <button type="button" data-course="LCM" class="active">50米长池</button>
+      <button type="button" data-course="SCM">25米短池</button>
+      <button type="button" data-course="SCY">25码短池</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="lbl" id="lblDist">比赛距离</div>
+    <div class="chips" id="distChips">
+      <button type="button" data-d="25">25米</button>
+      <button type="button" data-d="50">50米</button>
+      <button type="button" data-d="100" class="active">100米</button>
+      <button type="button" data-d="200">200米</button>
+      <button type="button" data-d="400">400米</button>
+    </div>
+    <div class="row"><label id="lblCustomDist" for="customDist">自定义 (米)</label><input id="customDist" type="number" min="25" max="2000" step="1" placeholder="任意长度，如 75 / 125" /></div>
+  </div>
+
+  <div class="sec">
+    <div class="lbl" id="lblRacers">选手与目标成绩</div>
+    <div class="laneCard">
+      <div class="laneTop"><span class="dot" style="background:#22d3ee"></span><b id="laneATitle">第 4 道</b><span class="laneTag" id="laneATag">精英</span></div>
+      <div class="row" style="margin-top:0"><input id="nameA" type="text" value="A. VOLKOV" /><input id="timeA" type="number" step="0.1" value="53.5" style="width:84px" /></div>
+    </div>
+    <div class="laneCard">
+      <div class="laneTop"><span class="dot" style="background:#fbbf24"></span><b id="laneBTitle">第 5 道</b><span class="laneTag" id="laneBTag">精英</span></div>
+      <div class="row" style="margin-top:0"><input id="nameB" type="text" value="M. CHEN" /><input id="timeB" type="number" step="0.1" value="55.0" style="width:84px" /></div>
+    </div>
+    <button class="pbBtn" id="btnPB" type="button">★ 载入我的 LCM PB</button>
+    <div id="pbInfo"></div>
+    <div class="foot" id="targetFoot" style="margin-top:8px;padding-top:0"></div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="btnStart" type="button">▶ 开始比赛</button>
+    <div class="secondary"><button id="btnPause" type="button" disabled>暂停</button><button id="btnReset" type="button">重置</button></div>
+    <div class="secondary"><button id="btnTurn" type="button">转身回看</button></div>
+  </div>
+
+  <div class="foot" id="panelFoot">模拟起跳、水下流线、池壁转身与四种泳姿；完赛成绩精确对应设定目标。</div>
+</aside>
+
+<div id="hud">
+  <div class="hudStatus"><i></i><span id="hudState">准备就位</span></div>
+  <div id="hudClock">0:00.00</div>
+  <div id="hudEvent">100米 自由泳 · 50米长池</div>
+  <div id="hudSplit">第 4 道分段成绩会在这里显示</div>
+  <div id="hudLanes"></div>
+</div>
+
+<div id="results" class="hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+  <div class="resultCard">
+    <div class="resultTop">
+      <div><h2 id="resultTitle">比赛复盘</h2><p id="resultSub"></p></div>
+      <button id="btnCloseResults" type="button" title="关闭复盘">×</button>
+    </div>
+    <div class="resultSummary" id="resultSummary"></div>
+    <div class="resultTools">
+      <div id="splitCaption"></div>
+      <button id="btnSaveResult" type="button">保存第 4 道成绩</button>
+    </div>
+    <div id="saveStatus" aria-live="polite"></div>
+    <div class="splitWrap">
+      <table>
+        <thead><tr><th id="thDist">距离</th><th id="thLap">本段</th><th id="thTotal">累计时间</th><th id="splitDeltaHead">对比</th></tr></thead>
+        <tbody id="splitRows"></tbody>
+      </table>
+    </div>
+    <p class="resultNote" id="resultNote"></p>
+  </div>
+</div>
+
+<div id="uwTint"></div>
+<div id="raceBanner" role="status" aria-live="polite"></div>
+
+<div id="topTools" role="toolbar">
+  <button type="button" id="btnFs">⛶ 全屏</button>
+  <button type="button" id="btnTags" class="active">标签</button>
+  <button type="button" id="btnRoof" class="active">屋顶</button>
+  <button type="button" id="btnQuality" class="active" title="画质档位">高清</button>
+  <button type="button" id="btnSound" class="active" title="发令与触壁音效">音效</button>
+  <button type="button" id="btnLang" class="langBtn" title="语言 / Language">中</button>
+</div>
+
+<div id="camBar">
+  <button type="button" data-c="follow" class="active">追踪</button>
+  <button type="button" data-c="side">侧面</button>
+  <button type="button" data-c="underwater">水下</button>
+  <button type="button" data-c="start">出发台</button>
+  <button type="button" data-c="finish">终点</button>
+  <button type="button" data-c="overview">全景</button>
+  <button type="button" data-c="free" id="btnCamFree">自由</button>
+  <span class="sep"></span>
+  <button type="button" id="btnCamReset">↺ 重置视角</button>
+</div>
+<div class="hint" id="camHint">切换到“自由”可随意旋转、缩放与平移</div>
+
+<div id="loading"><div class="spin"></div><div id="loadTitle" style="font-weight:700;font-size:16px">正在加载游泳馆与运动员…</div>
+  <div id="loadSub" style="font-size:12px;color:#7c93ad">正在准备比赛场景，请稍候</div></div>
+
+<script>
+// Runs even when ES-module / GLB loading is blocked (e.g. opened with file://).
+(function () {
+  var zh = true;
+  try { zh = (localStorage.getItem('aqua_lang') || 'zh') !== 'en'; } catch (e) {}
+  var sub = document.getElementById('loadSub');
+  if (location.protocol === 'file:') {
+    sub.style.color = '#fca5a5';
+    sub.textContent = zh ? '请双击本文件夹里的「启动AquaTrack.bat」打开，不要直接双击 html 文件。' : 'Please open via the “启动AquaTrack.bat” launcher instead of opening the HTML file directly.';
+    return;
+  }
+  setTimeout(function () {
+    if (!window.__simReady) {
+      sub.style.color = '#fca5a5';
+      sub.textContent = zh ? '加载时间较长：请确认通过「启动AquaTrack.bat」打开页面后重试。' : 'Still loading: please open through “启动AquaTrack.bat” and reload.';
+    }
+  }, 45000);
+})();
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+import { RacerV3 } from './race_assets/engine/v3/racer_v3.js?v=29';
+import { buildVenue } from './race_assets/engine/v3/venue_v3.js?v=11';
+import { WaterFX, fmtClock } from './race_assets/engine/fx.js?v=11';
+
+const $ = (id) => document.getElementById(id);
+const setTxt = (el, s) => { if (el && el.textContent !== s) el.textContent = s; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth01 = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+const STROKE_NAME = { freestyle: 'Freestyle', backstroke: 'Backstroke', breaststroke: 'Breaststroke', butterfly: 'Butterfly' };
+const STROKE_UPPER = { freestyle: 'FREESTYLE', backstroke: 'BACKSTROKE', breaststroke: 'BREASTSTROKE', butterfly: 'BUTTERFLY' };
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const COURSES = {
+  LCM: { lapNative: 50, lapMeters: 50, unit: 'm' },
+  SCM: { lapNative: 25, lapMeters: 25, unit: 'm' },
+  SCY: { lapNative: 25, lapMeters: 25 * 0.9144, unit: 'yd' },
+};
+const courseInfo = () => COURSES[cfg.course] || COURSES.LCM;
+
+// ---------- Language (pure zh OR pure en, follows main site EN/中 switch) ----------
+function readParentLang() {
+  try {
+    if (window.parent && window.parent !== window && window.parent.PST_I18N && window.parent.PST_I18N.get) {
+      return window.parent.PST_I18N.get() === 'zh' ? 'zh' : 'en';
+    }
+  } catch (e) {}
+  try { const s = localStorage.getItem('aqua_lang'); if (s === 'zh' || s === 'en') return s; } catch (e) {}
+  return 'zh';
+}
+let lang = readParentLang();
+let langManual = false;
+
+const TXT = {
+  zh: {
+    brandSub: '3D 游泳比赛模拟', collapseTitle: '收起面板', panelTab: '☰ 比赛设置', panelTabTitle: '展开控制面板',
+    lblStroke: '泳姿', lblCourse: '泳池规格', lblDist: '比赛距离', lblRacers: '选手与目标成绩',
+    strokes: { freestyle: '自由泳', backstroke: '仰泳', breaststroke: '蛙泳', butterfly: '蝶泳' },
+    courses: { LCM: '50米长池', SCM: '25米短池', SCY: '25码短池' },
+    unitShort: (c) => (c === 'SCY' ? '码' : '米'),
+    customLbl: (c) => (c === 'SCY' ? '自定义 (码)' : '自定义 (米)'),
+    customPh: (c) => (c === 'SCY' ? '任意长度，如 50 / 125 码' : '任意长度，如 75 / 125'),
+    laneTitle: (n) => `第 ${n} 道`, tagElite: '精英', tagGhost: 'PB 影子',
+    btnPB: (c) => `★ 载入我的 ${c} PB`,
+    pbDefault: (c) => `读取游泳记录中同泳姿、同距离、${c} 赛制的真实最佳成绩作为第 5 道对手。`,
+    pbNoBridge: () => '请从主站页面进入模拟器，才能读取你的游泳记录。',
+    pbReadFail: (m) => '读取最佳成绩失败：' + m,
+    pbNone: (dist, strokeZh, c) => `游泳记录中还没有 ${dist} ${strokeZh} 的 ${c} 真实成绩，可先手动输入目标成绩。`,
+    pbLoaded: (time, c, date) => `已载入 ${time}（${c}）${date ? ' · ' + date : ''}。第 4 道输入新成绩即可挑战它。`,
+    targetFoot: '目标成绩为该选手在当前距离下的完赛秒数，修改后立即生效。',
+    btnStartNew: '▶ 开始比赛', btnStartRacing: '比赛进行中…', btnStartResume: '▶ 继续比赛', btnStartAgain: '▶ 再来一场',
+    btnPause: '暂停', btnPauseResume: '继续', btnReset: '重置',
+    btnTurnTurn: '转身回看', btnTurnFinish: '冲刺回看',
+    panelFoot: '模拟起跳、水下流线、池壁转身与四种泳姿；完赛成绩精确对应设定目标。',
+    stReady: '准备就位', stRacing: '比赛进行中', stPaused: '暂停中', stFinish: '比赛完成',
+    hudEvent: (dist, strokeZh, unitZh, courseZh) => `${dist}${unitZh} ${strokeZh} · ${courseZh}`,
+    hudSplitEmpty: (u) => `第 4 道每 5 ${u}分段成绩会在这里显示`,
+    hudSplitLine: (d, u, lap, total, rel) => `第 4 道 · ${d}${u}：本段 ${lap} · 累计 ${total} · ${rel}`,
+    relEven: '与第 5 道持平', relFast: (v) => `领先第 5 道 ${v}秒`, relSlow: (v) => `落后第 5 道 ${v}秒`,
+    progressUnit: (c) => (c === 'SCY' ? '码' : '米'),
+    resultTitle: '比赛复盘', resultCloseTitle: '关闭复盘',
+    resultSub: (dist, uLabel, strokeZh, courseZh, code) => `${dist}${uLabel} ${strokeZh} · ${courseZh}（${code}）`,
+    winner: '获胜', behind: (s) => `落后 ${s}秒`, pbGhostSmall: ' · PB 对手',
+    splitCaption: (lane, name, u) => `第 ${lane} 道 · ${name} · 每 5${u}分段`,
+    thDist: '距离', thLap: (u) => `本段 (${u})`, thTotal: '累计时间', thDelta: (lane) => `对比第 ${lane} 道`,
+    rowDist: (d, u) => `${d}${u}`,
+    saveBtn: (lane) => `保存第 ${lane} 道成绩`, savedBtn: '已保存到记录', dupBtn: '本场已保存过',
+    saveNoBridge: '请从主站页面进入模拟器保存已完成的成绩。',
+    saveDup: '该泳道这场比赛的成绩已经保存过。',
+    saveOk: (t) => `已保存 ${t}（标记为模拟成绩）`,
+    saveFail: (m) => '保存失败：' + m,
+    resultNote: '成绩会标记为模拟成绩保存到游泳记录，不会作为真实 PB 读取。点击上方选手卡片可切换要保存的泳道。',
+    cam: { follow: '追踪', side: '侧面', underwater: '水下', start: '出发台', finish: '终点', overview: '全景', free: '自由' },
+    camReset: '↺ 重置视角',
+    hintPreset: '点击“自由”可随意旋转、缩放与平移 · 快捷键 1-7 切镜头 / 空格开始暂停',
+    hintFree: '自由视角：左键旋转 · 滚轮缩放 · 右键平移',
+    fsEnter: '⛶ 全屏', fsExit: '⛶ 退出全屏', tagsLbl: '标签', roofLbl: '屋顶',
+    qualityNames: { smooth: '流畅', high: '高清', ultra: '超清' },
+    qualityTip: (q) => `当前画质：${q}（点击切换 高清 / 超清 / 流畅）`,
+    soundOnLbl: '音效', soundOffLbl: '静音', soundTip: '发令哨声与触壁提示音开关',
+    goText: '出发！',
+    winBanner: (lane, name, time, margin) => `第 ${lane} 道 ${name} 率先触壁 · ${time}` + (margin > 0.005 ? `（领先 ${margin.toFixed(2)} 秒）` : ''),
+    loadTitle: '正在加载游泳馆与运动员…', loadVenue: '正在加载游泳馆场景…', loadSwimmer: '正在构建运动员模型…', loadSubReady: '正在准备比赛场景，请稍候',
+    loadFail: (m) => '场景加载失败：' + m + '（请确认通过启动脚本打开）',
+    fsFail: '当前浏览器环境不允许全屏，请用启动脚本在浏览器中打开。',
+  },
+  en: {
+    brandSub: '3D Race Simulator', collapseTitle: 'Collapse panel', panelTab: '☰ Race Setup', panelTabTitle: 'Open race setup',
+    lblStroke: 'Stroke', lblCourse: 'Pool course', lblDist: 'Race distance', lblRacers: 'Swimmers & target times',
+    strokes: { freestyle: 'Freestyle', backstroke: 'Backstroke', breaststroke: 'Breaststroke', butterfly: 'Butterfly' },
+    courses: { LCM: '50m LCM', SCM: '25m SCM', SCY: '25yd SCY' },
+    unitShort: (c) => (c === 'SCY' ? 'yd' : 'm'),
+    customLbl: (c) => (c === 'SCY' ? 'Custom (yd)' : 'Custom (m)'),
+    customPh: (c) => (c === 'SCY' ? 'Any length, e.g. 50 / 125' : 'Any length, e.g. 75 / 125'),
+    laneTitle: (n) => `Lane ${n}`, tagElite: 'ELITE', tagGhost: 'PB GHOST',
+    btnPB: (c) => `★ Load my ${c} PB`,
+    pbDefault: (c) => `Loads your best ${c} time (same stroke & distance, non-simulation) into Lane 5.`,
+    pbNoBridge: () => 'Open the simulator from the main app to load your saved PBs.',
+    pbReadFail: (m) => 'Could not read PB: ' + m,
+    pbNone: (dist, strokeEn, c) => `No ${c} PB found for ${dist} ${strokeEn} yet — enter a target time manually.`,
+    pbLoaded: (time, c, date) => `Loaded ${time} (${c})${date ? ' · ' + date : ''}. Set a Lane 4 target to challenge it.`,
+    targetFoot: 'Target time is total seconds to finish this distance and updates live as you type.',
+    btnStartNew: '▶ Start Race', btnStartRacing: 'Racing…', btnStartResume: '▶ Resume', btnStartAgain: '▶ Race Again',
+    btnPause: 'Pause', btnPauseResume: 'Resume', btnReset: 'Reset',
+    btnTurnTurn: 'Turn Replay', btnTurnFinish: 'Finish Replay',
+    panelFoot: 'Full dive, underwater streamline, wall turns and all four strokes — finishes match your target times.',
+    stReady: 'READY', stRacing: 'RACING', stPaused: 'PAUSED', stFinish: 'FINISHED',
+    hudEvent: (dist, strokeZh, uLabel, courseZh) => `${dist} ${uLabel} ${strokeZh} · ${courseZh}`,
+    hudSplitEmpty: (u) => `Lane 4 splits every 5 ${u} appear here`,
+    hudSplitLine: (d, u, lap, total, rel) => `L4 · ${d}${u}: split ${lap} · total ${total} · ${rel}`,
+    relEven: 'even with L5', relFast: (v) => `${v}s ahead of L5`, relSlow: (v) => `${v}s behind L5`,
+    progressUnit: (c) => (c === 'SCY' ? 'yd' : 'm'),
+    resultTitle: 'Race Review', resultCloseTitle: 'Close review',
+    resultSub: (dist, uLabel, strokeZh, courseZh, code) => `${dist} ${uLabel} ${strokeZh} · ${code} (${courseZh})`,
+    winner: 'WINNER', behind: (s) => `+${s}s behind`, pbGhostSmall: ' · PB GHOST',
+    splitCaption: (lane, name, u) => `Lane ${lane} · ${name} · 5 ${u} splits`,
+    thDist: 'Distance', thLap: (u) => `Split (${u})`, thTotal: 'Total time', thDelta: (lane) => `vs L${lane}`,
+    rowDist: (d, u) => `${d}${u === '米' ? 'm' : u === '码' ? 'yd' : u}`,
+    saveBtn: (lane) => `Save Lane ${lane} to Records`, savedBtn: '✓ Saved to Records', dupBtn: 'Already saved',
+    saveNoBridge: 'Open the simulator from the main app to save finished races.',
+    saveDup: 'This lane result for this race was already saved.',
+    saveOk: (t) => `Saved ${t} as a Simulation entry`,
+    saveFail: (m) => 'Save failed: ' + m,
+    resultNote: 'Results are saved with a “Simulation” tag and never counted as real PBs. Click a swimmer card above to switch lane.',
+    cam: { follow: 'Follow', side: 'Side', underwater: 'Underwater', start: 'Start', finish: 'Finish', overview: 'Overview', free: 'Free' },
+    camReset: '↺ Reset View',
+    hintPreset: 'Pick “Free” to orbit, zoom and pan · Keys 1-7 cameras / Space start-pause',
+    hintFree: 'Free view: drag to orbit · scroll to zoom · right-drag to pan',
+    fsEnter: '⛶ Fullscreen', fsExit: '⛶ Exit Fullscreen', tagsLbl: 'Tags', roofLbl: 'Roof',
+    qualityNames: { smooth: 'FAST', high: 'HD', ultra: 'ULTRA' },
+    qualityTip: (q) => `Quality preset: ${q} (click to cycle HD / ULTRA / FAST)`,
+    soundOnLbl: 'Sound', soundOffLbl: 'Muted', soundTip: 'Toggle start horn and touchpad chime',
+    goText: 'GO!',
+    winBanner: (lane, name, time, margin) => `Lane ${lane} · ${name} touches first · ${time}` + (margin > 0.005 ? ` (by ${margin.toFixed(2)}s)` : ''),
+    loadTitle: 'Loading natatorium and swimmers…', loadVenue: 'Loading natatorium…', loadSwimmer: 'Building articulated swimmers…', loadSubReady: 'Preparing race scene…',
+    loadFail: (m) => 'Failed to load scene: ' + m + ' (please open via the launcher)',
+    fsFail: 'Fullscreen is blocked here. Open the site via the launcher in your browser.',
+  },
+};
+const T = () => TXT[lang] || TXT.en;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.10;
+$('stage').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xa8c4d8);
+scene.fog = new THREE.Fog(0xa8c4d8, 90, 210);
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.08, 350);
+camera.position.set(-18, 5.5, 13);
+
+scene.add(new THREE.HemisphereLight(0xf2f9ff, 0x6c8ca6, 1.30));
+const sun1 = new THREE.DirectionalLight(0xffffff, 1.55); sun1.position.set(-18, 30, 16); scene.add(sun1);
+const sun2 = new THREE.DirectionalLight(0xdff3ff, 0.85); sun2.position.set(22, 24, -14); scene.add(sun2);
+const bounce = new THREE.DirectionalLight(0x9be7ff, 0.45); bounce.position.set(4, -10, 8); scene.add(bounce);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.09;
+controls.minDistance = 0.6; controls.maxDistance = 150;
+controls.maxPolarAngle = Math.PI * 0.96;
+controls.screenSpacePanning = true;
+controls.target.set(-20, 0.5, 2.5);
+let mapBoostUntil = 0;
+const bumpMapBoost = () => { mapBoostUntil = performance.now() + 250; };
+['pointerdown', 'wheel', 'touchstart', 'touchmove'].forEach((ev) => renderer.domElement.addEventListener(ev, bumpMapBoost, { passive: true }));
+
+const fx = new WaterFX(scene, 2200);
+fx.setPixelRatio(renderer.getPixelRatio());
+const loader = new GLTFLoader();
+
+const cfg = {
+  course: 'LCM', stroke: 'freestyle', distance: 100,
+  racers: [
+    { laneNo: 4, laneZ: -1.25, name: 'A. VOLKOV', target: 53.5, color: '#22d3ee', cap: '#22d3ee', reaction: 0.00 },
+    { laneNo: 5, laneZ:  1.25, name: 'M. CHEN',   target: 55.0, color: '#fbbf24', cap: '#fbbf24', reaction: 0.08 },
+  ],
+};
+
+let racers = [], venue = null, swimmerSource = null;
+let raceTime = 0, running = false, fxTime = 0, waterClock = 0;
+let camMode = 'follow', overrideCam = null;
+let loadedPB = null, selectedResult = 0, currentRunId = null;
+let needsRender = true, boardAt = -1, boardKey = '';
+let lastInfos = null;
+let tagsVisible = true;
+let roofWanted = true, roofMeshes = [], roofAutoHidden = false;
+let simVisible = true;
+let qualityMode = 'high';
+try { const sq = localStorage.getItem('aq_race_quality'); if (sq === 'smooth' || sq === 'high' || sq === 'ultra') qualityMode = sq; } catch (e) {}
+let soundOn = true;
+try { soundOn = localStorage.getItem('aq_race_sound') !== '0'; } catch (e) {}
+let camGlide = null;
+let bannerSig = '';
+const sndState = { mark: false, horn: false, touch: [] };
+let lastSaveSig = '', lastSaveWasDup = false, lastSaveTimeTxt = '';
+
+// Perf rolling stats
+let perfFrames = 0, perfSeconds = 0, perfFPS = 60, perfWorstMs = 16, perfAvgMs = 16, perfP95Ms = 16;
+const frameTimes = new Float32Array(120);
+let ftIdx = 0, ftCount = 0;
+
+// Lane HUD cached DOM rows
+let laneHudRefs = [];
+// Overhead tag DOM refs & speeds
+let tagEls = [];
+let tagSpeed = [0, 0];
+const tagTmpV = new THREE.Vector3();
+let lastHintKey = '';
+
+function raceBridge() {
+  try { return window.parent && window.parent.AQRace ? window.parent.AQRace : null; }
+  catch (e) { return null; }
+}
+
+let pbInfoFn = null;
+function updatePBInfo() { if (pbInfoFn) setTxt($('pbInfo'), pbInfoFn()); }
+
+// ---------- Quality presets, Web Audio sound & environment reflections ----------
+function qualityPixelCap(q) { return q === 'ultra' ? 2 : (q === 'high' ? 1.25 : 1); }
+function syncQualityBtn() {
+  const t = T(), b = $('btnQuality'); if (!b) return;
+  const name = (t.qualityNames && t.qualityNames[qualityMode]) || 'HD';
+  setTxt(b, name);
+  b.title = t.qualityTip(name);
+  b.classList.toggle('active', qualityMode !== 'smooth');
+}
+function applyQuality(q, skipRender = false, persist = true) {
+  if (q !== 'smooth' && q !== 'high' && q !== 'ultra') q = 'high';
+  qualityMode = q;
+  if (persist) { try { localStorage.setItem('aq_race_quality', q); } catch (e) {} }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, qualityPixelCap(q)));
+  renderer.setSize(innerWidth, innerHeight);
+  if (venue) {
+    venue.setQuality(q);
+    venue.resize();
+  }
+  fx.density = q === 'smooth' ? 0.65 : (q === 'ultra' ? 1.2 : 1.0);
+  fx.setPixelRatio(renderer.getPixelRatio());
+  syncQualityBtn();
+  bumpMapBoost();
+  needsRender = true;
+  if (!skipRender && venue && racers.length) renderAt(raceTime);
+}
+$('btnQuality').onclick = () => {
+  const order = ['high', 'ultra', 'smooth'];
+  applyQuality(order[(order.indexOf(qualityMode) + 1) % order.length]);
+};
+
+let audioCtx = null;
+function ensureAudio() {
+  if (!soundOn) return null;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch (e) { return null; }
+}
+function playTone(freq, dur, type = 'sine', gain = 0.09, delay = 0, endFreq = null) {
+  const ac = ensureAudio(); if (!ac) return;
+  try {
+    const t0 = ac.currentTime + delay;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t0);
+    if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur * 0.85);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + 0.04);
+  } catch (e) {}
+}
+function tickRaceSound(t) {
+  if (!soundOn) return;
+  if (!sndState.mark && t >= 0.06 && t < 0.8) { sndState.mark = true; playTone(920, 0.20, 'sine', 0.08); }
+  if (!sndState.horn && t >= 0.85 && t < 1.8) {
+    sndState.horn = true;
+    playTone(620, 0.48, 'sawtooth', 0.085, 0, 590);
+    playTone(930, 0.48, 'square', 0.035, 0);
+    playTone(1240, 0.40, 'triangle', 0.05, 0.01);
+  }
+  racers.forEach((r, i) => {
+    if (!sndState.touch[i] && t >= r.finishTime && t - r.finishTime < 0.5) {
+      sndState.touch[i] = true;
+      const f = i === 0 ? 1318.5 : 1174.7;
+      playTone(f, 0.22, 'sine', 0.09);
+      playTone(f * 1.5, 0.34, 'sine', 0.07, 0.11);
+    }
+  });
+}
+function syncSoundBtn() {
+  const b = $('btnSound'); if (!b) return;
+  const t = T();
+  setTxt(b, soundOn ? t.soundOnLbl : t.soundOffLbl);
+  b.classList.toggle('active', soundOn);
+  b.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  b.title = t.soundTip;
+}
+$('btnSound').onclick = () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem('aq_race_sound', soundOn ? '1' : '0'); } catch (e) {}
+  if (soundOn) { ensureAudio(); playTone(880, 0.14, 'sine', 0.08); }
+  syncSoundBtn();
+};
+
+function hexToRgb01(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return [0.2, 0.85, 1.0];
+  const n = parseInt(m[1], 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+function buildNatatoriumEnv() {
+  const envScene = new THREE.Scene();
+  const domeGeo = new THREE.SphereGeometry(40, 32, 16);
+  const pos = domeGeo.attributes.position, cols = [];
+  const top = new THREE.Color(0xf4fbff), mid = new THREE.Color(0xbfdcea), bot = new THREE.Color(0x1d7f96);
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i) / 40;
+    const c = y > 0 ? mid.clone().lerp(top, Math.pow(y, 0.65)) : mid.clone().lerp(bot, Math.min(1, -y * 1.5));
+    cols.push(c.r, c.g, c.b);
+  }
+  domeGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  envScene.add(new THREE.Mesh(domeGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const stripMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  for (let i = -2; i <= 2; i++) {
+    for (const z of [-12, 0, 12]) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(6, 2.4), stripMat);
+      p.position.set(i * 12, 28, z);
+      p.lookAt(0, 0, 0);
+      envScene.add(p);
+    }
+  }
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const rt = pmrem.fromScene(envScene, 0.035);
+  pmrem.dispose();
+  domeGeo.dispose(); stripMat.dispose();
+  return rt.texture;
+}
+
+function buildSkyDome() {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#3f8fd2'); g.addColorStop(0.42, '#9ecae8'); g.addColorStop(0.52, '#cfe6f5'); g.addColorStop(1, '#a8c4d8');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 4, 256);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(280, 32, 20),
+    new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false }));
+  sky.name = 'Natatorium skylight sky';
+  sky.renderOrder = -10; sky.frustumCulled = false;
+  scene.add(sky);
+  return sky;
+}
+
+function currentStartLightState() {
+  return {
+    red: raceTime >= 0.50 && raceTime < 0.85,
+    amber: raceTime < 0.50,
+    green: raceTime >= 0.85,
+  };
+}
+
+let envTex = null;
+function applyEnvToDecor() {
+  if (!envTex || !venue || !venue.decor) return;
+  venue.decor.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if ((m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) && (m.metalness || 0) >= 0.25) {
+        m.envMap = envTex; m.envMapIntensity = 0.95; m.needsUpdate = true;
+      }
+    }
+  });
+}
+function applyEnvToRacers() {
+  if (!envTex) return;
+  for (const r of racers) {
+    if (r.rig && r.rig.mesh && r.rig.mesh.material) {
+      r.rig.mesh.material.envMap = envTex; r.rig.mesh.material.envMapIntensity = 0.62; r.rig.mesh.material.needsUpdate = true;
+    }
+    if (r.rig && r.rig.capBand && r.rig.capBand.material) {
+      r.rig.capBand.material.envMap = envTex; r.rig.capBand.material.needsUpdate = true;
+    }
+  }
+}
+
+function syncUnderwaterTint() {
+  const el = $('uwTint'); if (!el) return;
+  const under = camera.position.y < 0.015 && (!venue || !venue.waterSystem || venue.waterSystem.mesh.visible);
+  if (scene.fog && scene.fog.isFog) {
+    scene.fog.color.setHex(under ? 0x0b6d8f : 0xa8c4d8);
+    scene.fog.near = under ? 1.5 : 90;
+    scene.fog.far = under ? 22 : 210;
+  }
+  if (scene.background && scene.background.isColor) scene.background.setHex(under ? 0x0d7ca3 : 0xa8c4d8);
+  const v = under ? '1' : '0';
+  if (el.style.opacity !== v) el.style.opacity = v;
+}
+
+function updateRaceBanner() {
+  const el = $('raceBanner'); if (!el) return;
+  const t = T();
+  const resultsOpen = $('results') && !$('results').classList.contains('hidden');
+  let text = '', cls = '';
+  if (!resultsOpen && racers.length) {
+    const ft = racers.map((r) => r.finishTime);
+    const firstFin = Math.min(...ft);
+    const sorted = ft.slice().sort((a, b) => a - b);
+    const margin = sorted.length > 1 ? (sorted[1] - sorted[0]) : 0;
+    if (raceTime >= firstFin && raceTime < firstFin + 5.2) {
+      let wi = 0;
+      racers.forEach((r, i) => { if (r.finishTime < racers[wi].finishTime - 1e-6) wi = i; });
+      text = t.winBanner(racers[wi].laneNo, cfg.racers[wi].name, fmtClock(racers[wi].finishTime), margin);
+      cls = 'finish';
+    } else if (raceTime >= 0.85 && raceTime < 2.05) {
+      text = t.goText; cls = 'go';
+    }
+  }
+  const sig = text + '|' + cls;
+  if (sig === bannerSig) return;
+  bannerSig = sig;
+  setTxt(el, text);
+  el.className = text ? ('show ' + cls) : '';
+}
+
+function syncPBTag() {
+  const linked = !!loadedPB && loadedPB.dist === String(cfg.distance)
+    && loadedPB.stroke === STROKE_NAME[cfg.stroke]
+    && loadedPB.course === cfg.course
+    && Math.abs(cfg.racers[1].target - loadedPB.timeSec) < 0.005;
+  cfg.racers[1].ghost = linked;
+  setTxt($('laneBTag'), linked ? T().tagGhost : T().tagElite);
+  setTxt($('laneATag'), T().tagElite);
+}
+function clearPB() {
+  loadedPB = null;
+  cfg.racers[1].ghost = false;
+  pbInfoFn = null;
+  syncPBTag();
+  updatePBInfo();
+}
+function loadPB() {
+  const bridge = raceBridge();
+  if (!bridge) { pbInfoFn = () => T().pbNoBridge(); updatePBInfo(); return null; }
+  let pb;
+  try { pb = bridge.getPB(cfg.distance, STROKE_NAME[cfg.stroke], cfg.course); }
+  catch (e) { pbInfoFn = () => T().pbReadFail(e.message); updatePBInfo(); return null; }
+  if (pb && pb.course && pb.course !== cfg.course) pb = null;
+  if (!pb) {
+    loadedPB = null; syncPBTag();
+    pbInfoFn = () => T().pbNone(cfg.distance + courseInfoUnitLabel(), T().strokes[cfg.stroke], cfg.course);
+    updatePBInfo();
+    return null;
+  }
+  loadedPB = pb;
+  cfg.racers[1].name = 'MY PB';
+  cfg.racers[1].target = pb.timeSec;
+  $('nameB').value = 'MY PB';
+  $('timeB').value = String(pb.timeSec);
+  syncPBTag(); rebuild();
+  pbInfoFn = () => T().pbLoaded(pb.timeFormatted || fmtClock(pb.timeSec), cfg.course, pb.date || '');
+  updatePBInfo();
+  return pb;
+}
+function courseInfoUnitLabel() { return cfg.course === 'SCY' ? (lang === 'zh' ? '码' : 'yd') : (lang === 'zh' ? '米' : 'm'); }
+function makeRunId() {
+  const id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+  return id.replace(/[^a-zA-Z0-9_-]/g, '');
+}
+
+// ---------- Panel collapse / expand ----------
+function setPanel(open) {
+  $('panel').classList.toggle('collapsed', !open);
+  $('panelTab').classList.toggle('show', !open);
+}
+$('btnCollapse').onclick = () => setPanel(false);
+$('panelTab').onclick = () => setPanel(true);
+if (window.innerWidth < 760) setPanel(false);
+
+// ---------- Race finish / run state helpers ----------
+const maxFinishTime = () => (racers.length ? Math.max(...racers.map((r) => r.finishTime)) : Infinity);
+const maxClimbEnd = () => (racers.length ? Math.max(...racers.map((r) => r.climbEnd)) : Infinity);
+const isFinished = () => racers.length > 0 && raceTime >= maxFinishTime() - 1e-4;
+const isRacingClock = () => raceTime >= 0.85 && !isFinished();
+
+function hasTurnSeg() { return !!(racers[0] && racers[0].segments.some((s) => s.type === 'turn')); }
+
+function syncButtons() {
+  const t = T();
+  if (running) setTxt($('btnStart'), t.btnStartRacing);
+  else if (isFinished() || (racers.length && raceTime >= maxClimbEnd() - 1e-4)) setTxt($('btnStart'), t.btnStartAgain);
+  else if (raceTime > 0.001) setTxt($('btnStart'), t.btnStartResume);
+  else setTxt($('btnStart'), t.btnStartNew);
+
+  const canPause = running || (raceTime > 0.001 && !isFinished());
+  $('btnPause').disabled = !canPause;
+  setTxt($('btnPause'), running ? t.btnPause : (canPause ? t.btnPauseResume : t.btnPause));
+
+  setTxt($('btnTurn'), hasTurnSeg() ? t.btnTurnTurn : t.btnTurnFinish);
+  $('btnTurn').disabled = !racers.length;
+}
+
+function startOrResumeRace() {
+  clearTimeout(cfgDebounce);
+  ensureAudio();
+  readCfg();
+  if (isFinished() || raceTime >= maxClimbEnd() - 1e-4) { raceTime = 0; resetFX(); renderAt(0); }
+  if (raceTime <= 0.0001) { currentRunId = makeRunId(); lastSaveSig = ''; lastSaveTimeTxt = ''; }
+  currentRunId = currentRunId || makeRunId();
+  running = true;
+  setPanel(false); // auto-collapse settings once race starts
+  syncButtons();
+  renderAt(raceTime);
+}
+
+$('btnStart').onclick = startOrResumeRace;
+$('btnPause').onclick = () => {
+  if (!running && (isFinished() || raceTime <= 0.0001)) return;
+  running = !running;
+  syncButtons();
+  renderAt(raceTime);
+};
+$('btnReset').onclick = () => {
+  running = false; raceTime = 0; currentRunId = null; lastSaveSig = ''; lastSaveTimeTxt = '';
+  $('results').classList.add('hidden'); setTxt($('saveStatus'), '');
+  rebuild();
+};
+$('btnTurn').onclick = () => {
+  const turn = racers[0] && racers[0].segments.find((s) => s.type === 'turn');
+  const target = turn ? turn.t0 - 0.6 : Math.max(0, (racers[0] ? racers[0].finishTime : 2) - 2.8);
+  raceTime = Math.max(0, target);
+  camMode = 'follow'; overrideCam = null;
+  updateCamButtons();
+  running = true;
+  syncButtons();
+  renderAt(raceTime);
+};
+
+$('strokeSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  cfg.stroke = b.dataset.s; clearPB();
+  [...$('strokeSeg').children].forEach((x) => x.classList.toggle('active', x === b));
+  rebuild();
+});
+$('courseSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-course]'); if (!b) return;
+  setCourse(b.dataset.course);
+});
+function setCourse(c) {
+  if (!COURSES[c]) return;
+  cfg.course = c; clearPB();
+  [...$('courseSeg').children].forEach((x) => x.classList.toggle('active', x.dataset.course === c));
+  rebuild();
+}
+$('distChips').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  cfg.distance = +b.dataset.d; $('customDist').value = ''; clearPB();
+  [...$('distChips').children].forEach((x) => x.classList.toggle('active', x === b));
+  rebuild();
+});
+$('customDist').addEventListener('input', (e) => {
+  const v = parseInt(e.target.value, 10);
+  if (v >= 25) {
+    cfg.distance = Math.min(2000, v); clearPB();
+    [...$('distChips').children].forEach((x) => x.classList.remove('active'));
+    rebuild();
+  }
+});
+let cfgDebounce = 0;
+['nameA', 'nameB', 'timeA', 'timeB'].forEach((id) => {
+  $(id).addEventListener('change', () => readCfg());
+  $(id).addEventListener('input', () => {
+    clearTimeout(cfgDebounce);
+    cfgDebounce = setTimeout(() => readCfg(), 300);
+  });
+});
+function readCfg() {
+  const n0 = $('nameA').value.trim() || (lang === 'zh' ? '第 4 道' : 'LANE 4');
+  const n1 = $('nameB').value.trim() || (lang === 'zh' ? '第 5 道' : 'LANE 5');
+  const t0 = Math.max(8, parseFloat($('timeA').value) || 53.5);
+  const t1 = Math.max(8, parseFloat($('timeB').value) || 55.0);
+  const changed = cfg.racers[0].name !== n0 || cfg.racers[1].name !== n1
+    || Math.abs(cfg.racers[0].target - t0) > 1e-6 || Math.abs(cfg.racers[1].target - t1) > 1e-6;
+  cfg.racers[0].name = n0; cfg.racers[1].name = n1;
+  cfg.racers[0].target = t0; cfg.racers[1].target = t1;
+  syncPBTag();
+  if (changed) rebuild();
+}
+$('btnPB').onclick = loadPB;
+
+// ---------- Camera bar & presets ----------
+function updateCamButtons() {
+  [...$('camBar').querySelectorAll('button[data-c]')].forEach((x) => x.classList.toggle('active', x.dataset.c === camMode));
+  const hintKey = camMode === 'free' ? 'free' : 'preset';
+  if (hintKey !== lastHintKey) {
+    lastHintKey = hintKey;
+    setTxt($('camHint'), hintKey === 'free' ? T().hintFree : T().hintPreset);
+  }
+}
+$('camBar').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  const nextMode = b.dataset.c;
+  const changed = camMode !== nextMode;
+  camMode = nextMode; overrideCam = null;
+  camGlide = (nextMode !== 'free' && changed) ? { startMs: performance.now(), dur: 0.62, fromP: camera.position.clone(), fromT: controls.target.clone() } : null;
+  updateCamButtons();
+  bumpMapBoost();
+  if (camGlide) { needsRender = true; } else renderAt(raceTime);
+});
+$('btnCamReset').onclick = () => {
+  overrideCam = null; camGlide = null;
+  const lead = lastInfos && lastInfos.length ? lastInfos[0] : null;
+  if (camMode === 'free') {
+    const p = racers[0] ? racers[0].group.position : { x: -10, z: 0 };
+    camera.position.set(p.x - 4.5, 3.0, p.z + 7.2);
+    controls.target.set(p.x, 0.1, p.z);
+    controls.update();
+  }
+  bumpMapBoost();
+  renderAt(raceTime);
+};
+
+// ---------- Top tools: fullscreen, overhead tags, roof, language ----------
+let fsMsgUntil = 0;
+async function toggleFullscreen() {
+  try {
+    const doc = document;
+    const fsEl = doc.fullscreenElement || doc.webkitFullscreenElement;
+    if (fsEl) {
+      if (doc.exitFullscreen) await doc.exitFullscreen();
+      else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+    } else {
+      const target = document.documentElement;
+      const req = target.requestFullscreen || target.webkitRequestFullscreen;
+      if (!req) throw new Error('unsupported');
+      await req.call(target);
+    }
+  } catch (e) {
+    fsMsgUntil = performance.now() + 3200;
+    setTxt($('camHint'), T().fsFail);
+  }
+  syncFullscreenBtn();
+  requestResize();
+}
+function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function syncFullscreenBtn() {
+  const on = isFullscreen();
+  setTxt($('btnFs'), on ? T().fsExit : T().fsEnter);
+  $('btnFs').classList.toggle('active', on);
+}
+$('btnFs').onclick = toggleFullscreen;
+document.addEventListener('fullscreenchange', () => { syncFullscreenBtn(); requestResize(); });
+document.addEventListener('webkitfullscreenchange', () => { syncFullscreenBtn(); requestResize(); });
+
+$('btnTags').onclick = () => {
+  tagsVisible = !tagsVisible;
+  $('btnTags').classList.toggle('active', tagsVisible);
+  updateTags(lastInfos || []);
+};
+
+function applyRoofVisibility() {
+  const hideForCamera = camera.position.y > 11.5;
+  roofAutoHidden = roofWanted && hideForCamera;
+  const show = roofWanted && !hideForCamera;
+  for (const m of roofMeshes) m.visible = show;
+  $('btnRoof').classList.toggle('active', roofWanted);
+}
+$('btnRoof').onclick = () => {
+  roofWanted = !roofWanted;
+  applyRoofVisibility();
+  needsRender = true;
+  renderAt(raceTime);
+};
+
+function setLang(l, manual = false) {
+  lang = l === 'zh' ? 'zh' : 'en';
+  langManual = !!manual;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  applyLang();
+  syncPBTag();
+  renderAt(raceTime);
+}
+$('btnLang').onclick = () => setLang(lang === 'zh' ? 'en' : 'zh', true);
+
+try {
+  if (window.parent && window.parent !== window) {
+    window.parent.addEventListener('pst-lang-change', (e) => {
+      const l = e && e.detail && e.detail.lang;
+      if (l === 'zh' || l === 'en') setLang(l, false);
+    });
+  }
+} catch (e) {}
+window.addEventListener('storage', (e) => {
+  if (e.key === 'aqua_lang' && (e.newValue === 'zh' || e.newValue === 'en')) setLang(e.newValue, false);
+});
+
+function applyLang() {
+  const t = T(), c = cfg.course, u = t.unitShort(c);
+  setTxt($('brandSub'), t.brandSub);
+  setTxt($('btnCollapse'), '«'); $('btnCollapse').title = t.collapseTitle;
+  setTxt($('panelTab'), t.panelTab); $('panelTab').title = t.panelTabTitle;
+  setTxt($('lblStroke'), t.lblStroke); setTxt($('lblCourse'), t.lblCourse);
+  setTxt($('lblDist'), t.lblDist); setTxt($('lblRacers'), t.lblRacers);
+  $('strokeSeg').querySelectorAll('button[data-s]').forEach((b) => setTxt(b, t.strokes[b.dataset.s]));
+  $('courseSeg').querySelectorAll('button[data-course]').forEach((b) => {
+    setTxt(b, t.courses[b.dataset.course]);
+    b.classList.toggle('active', b.dataset.course === c);
+  });
+  $('distChips').querySelectorAll('button[data-d]').forEach((b) => {
+    setTxt(b, b.dataset.d + u);
+    b.classList.toggle('active', +b.dataset.d === cfg.distance && !$('customDist').value);
+  });
+  setTxt($('lblCustomDist'), t.customLbl(c));
+  $('customDist').placeholder = t.customPh(c);
+  setTxt($('laneATitle'), t.laneTitle(4)); setTxt($('laneBTitle'), t.laneTitle(5));
+  setTxt($('btnPB'), t.btnPB(c));
+  setTxt($('btnReset'), t.btnReset);
+  setTxt($('splitDeltaHead'), t.thDelta(5));
+  setTxt($('btnSaveResult'), t.saveBtn(4));
+  if (!pbInfoFn) pbInfoFn = () => T().pbDefault(cfg.course);
+  updatePBInfo();
+  setTxt($('targetFoot'), t.targetFoot);
+  setTxt($('panelFoot'), t.panelFoot);
+  setTxt($('btnCamReset'), t.camReset);
+  $('btnTags').classList.toggle('active', tagsVisible);
+  $('btnTags').textContent = t.tagsLbl;
+  $('btnRoof').textContent = t.roofLbl;
+  syncQualityBtn();
+  syncSoundBtn();
+  bannerSig = '';
+  updateRaceBanner();
+  $('btnLang').textContent = lang === 'zh' ? '中' : 'EN';
+  $('btnLang').title = lang === 'zh' ? '切换为英文' : 'Switch to Chinese';
+  syncFullscreenBtn();
+  lastHintKey = ''; updateCamButtons();
+  $('camBar').querySelectorAll('button[data-c]').forEach((b) => setTxt(b, t.cam[b.dataset.c] || b.dataset.c));
+  setTxt($('resultTitle'), t.resultTitle);
+  setTxt($('btnCloseResults'), '×'); $('btnCloseResults').title = t.resultCloseTitle;
+  setTxt($('thDist'), t.thDist); setTxt($('thLap'), t.thLap(u)); setTxt($('thTotal'), t.thTotal);
+  setTxt($('resultNote'), t.resultNote);
+  setTxt($('loadTitle'), t.loadTitle); setTxt($('loadSub'), t.loadSubReady);
+  syncButtons();
+  syncTagNames();
+  if (racers.length) renderResults(); else renderResultsIfOpen();
+  needsRender = true;
+}
+
+// ---------- Splits & timeline helpers ----------
+function undoSmooth(v) {
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 22; i++) {
+    const mid = (lo + hi) / 2, value = mid * mid * (3 - 2 * mid);
+    if (value < v) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+function timeAtDistance(r, distance) {
+  if (distance >= r.distance) return r.finishTime;
+  const seg = r.segments.find((s) => s.m1 > s.m0 && distance >= s.m0 && distance <= s.m1);
+  if (!seg) return 0;
+  const fraction = clamp((distance - seg.m0) / (seg.m1 - seg.m0), 0, 1);
+  return seg.t0 + (seg.t1 - seg.t0) * undoSmooth(fraction);
+}
+function buildSplits(r) {
+  const out = [], distance = Math.round(r.distance);
+  let previousTime = 0, previousDistance = 0;
+  for (let d = 5; d < distance; d += 5) {
+    const total = timeAtDistance(r, d);
+    out.push({ distance: d, step: d - previousDistance, total, lap: total - previousTime });
+    previousTime = total; previousDistance = d;
+  }
+  if (previousDistance < distance) {
+    const total = r.finishTime;
+    out.push({ distance, step: distance - previousDistance, total, lap: total - previousTime });
+  }
+  return out;
+}
+
+function buildHudRows() {
+  const wrap = $('hudLanes');
+  wrap.innerHTML = '';
+  laneHudRefs = cfg.racers.map((rc) => {
+    const row = document.createElement('div'); row.className = 'laneRow';
+    const lr = document.createElement('div'); lr.className = 'lr';
+    const left = document.createElement('span');
+    const dot = document.createElement('span'); dot.className = 'dot';
+    dot.style.cssText = `display:inline-block;background:${rc.color};margin-right:6px`;
+    const nameSpan = document.createElement('span');
+    left.appendChild(dot); left.appendChild(nameSpan);
+    const em = document.createElement('em');
+    lr.appendChild(left); lr.appendChild(em);
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const fill = document.createElement('i'); fill.style.background = rc.color;
+    bar.appendChild(fill);
+    row.appendChild(lr); row.appendChild(bar);
+    wrap.appendChild(row);
+    return { nameSpan, em, fill };
+  });
+}
+
+function buildTags() {
+  const layer = $('tagsLayer');
+  layer.innerHTML = '';
+  tagEls = cfg.racers.map((rc) => {
+    const el = document.createElement('div');
+    el.className = 'swTag';
+    el.style.setProperty('--tc', rc.color);
+    el.innerHTML = '<div class="swTagTop"><span class="swTagLane">L' + rc.laneNo + '</span><span class="swTagRank" style="display:none">1</span><span class="swTagName"></span></div>' +
+      '<div class="swTagVal"><b>0.00</b><small>m/s</small></div><div class="swTagMeter"><i></i></div><div class="swTagStem"></div>';
+    layer.appendChild(el);
+    return { root: el, rank: el.querySelector('.swTagRank'), name: el.querySelector('.swTagName'), speed: el.querySelector('.swTagVal b'), bar: el.querySelector('.swTagMeter i') };
+  });
+  tagSpeed = cfg.racers.map(() => 0);
+}
+function syncTagNames() {
+  tagEls.forEach((t, i) => { if (t && cfg.racers[i]) setTxt(t.name, cfg.racers[i].name); });
+}
+
+function rebuild() {
+  if (!swimmerSource) return;
+  racers.forEach((r) => scene.remove(r.group));
+  racers = cfg.racers.map((rc) => new RacerV3({
+    course: cfg.course, laneNo: rc.laneNo, laneZ: rc.laneZ, stroke: cfg.stroke, distance: cfg.distance,
+    targetTime: rc.target, color: rc.color, capColor: rc.cap, name: rc.name,
+    reaction: rc.reaction, sourceMesh: swimmerSource,
+  }));
+  racers.forEach((r) => { r.splits = buildSplits(r); scene.add(r.group); });
+  if (venue) venue.setCourse(cfg.course);
+  applyEnvToRacers();
+  buildHudRows();
+  buildTags();
+  boardAt = -1; boardKey = '';
+  raceTime = 0; running = false; currentRunId = null; selectedResult = 0; resetFX();
+  lastSaveSig = ''; lastSaveTimeTxt = '';
+  $('results').classList.add('hidden'); setTxt($('saveStatus'), '');
+  syncPBTag();
+  syncButtons();
+  applyLangStaticButtonsOnly();
+  renderAt(0);
+}
+function applyLangStaticButtonsOnly() {
+  const t = T();
+  setTxt($('btnPB'), t.btnPB(cfg.course));
+  updatePBInfo();
+}
+
+// ---------- Results & save ----------
+function fmtDelta(value) {
+  if (!Number.isFinite(value) || Math.abs(value) < 0.005) return '—';
+  return (value > 0 ? '+' : '−') + Math.abs(value).toFixed(2);
+}
+function renderResults() {
+  if (!racers.length) return;
+  const t = T(), u = t.unitShort(cfg.course);
+  selectedResult = clamp(selectedResult, 0, racers.length - 1);
+  const fastest = Math.min(...racers.map((r) => r.finishTime));
+  setTxt($('resultSub'), t.resultSub(cfg.distance, u, t.strokes[cfg.stroke], t.courses[cfg.course], cfg.course));
+  $('resultSummary').innerHTML = racers.map((r, i) => {
+    const rc = cfg.racers[i], behind = r.finishTime - fastest;
+    const tagSmall = behind < 0.005 ? t.winner : t.behind(behind.toFixed(2));
+    return `<button type="button" class="resultRacer ${i === selectedResult ? 'active' : ''}" data-racer="${i}">
+      <span><span class="dot" style="display:inline-block;background:${rc.color};margin-right:6px"></span>L${r.laneNo} · ${esc(rc.name)}</span>
+      <strong>${fmtClock(r.finishTime)}</strong><small>${tagSmall}${rc.ghost ? t.pbGhostSmall : ''}</small>
+    </button>`;
+  }).join('');
+  const r = racers[selectedResult], other = racers[selectedResult === 0 ? 1 : 0] || racers[0];
+  setTxt($('splitCaption'), t.splitCaption(r.laneNo, cfg.racers[selectedResult].name, u));
+  setTxt($('splitDeltaHead'), t.thDelta(other.laneNo));
+  setTxt($('thLap'), t.thLap(u));
+  $('splitRows').innerHTML = r.splits.map((s, i) => {
+    const otherS = other.splits[i];
+    const delta = otherS ? s.total - otherS.total : 0;
+    const cls = delta < -0.005 ? 'deltaFast' : delta > 0.005 ? 'deltaSlow' : '';
+    return `<tr><td>${t.rowDist(s.distance, u)}</td><td>${fmtClock(s.lap)}</td><td>${fmtClock(s.total)}</td><td class="${cls}">${fmtDelta(delta)}</td></tr>`;
+  }).join('');
+  const curSig = (currentRunId || '') + '-lane-' + r.laneNo;
+  const savedNow = lastSaveSig === curSig && lastSaveSig !== '';
+  $('btnSaveResult').disabled = savedNow;
+  setTxt($('btnSaveResult'), savedNow ? (lastSaveWasDup ? t.dupBtn : t.savedBtn) : t.saveBtn(r.laneNo));
+  setTxt($('saveStatus'), savedNow ? t.saveOk(lastSaveTimeTxt) : '');
+}
+function renderResultsIfOpen() { if ($('results') && !$('results').classList.contains('hidden')) renderResults(); }
+function showResults() {
+  if (!racers.length) return;
+  if (!currentRunId) currentRunId = makeRunId();
+  selectedResult = 0; renderResults();
+  $('results').classList.remove('hidden');
+  updateTags(lastInfos || []);
+}
+$('resultSummary').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-racer]'); if (!b) return;
+  selectedResult = +b.dataset.racer; renderResults();
+});
+$('btnCloseResults').onclick = () => { $('results').classList.add('hidden'); updateTags(lastInfos || []); };
+$('btnSaveResult').onclick = () => {
+  const t = T();
+  const bridge = raceBridge(), r = racers[selectedResult], rc = cfg.racers[selectedResult];
+  if (!bridge || !r || !currentRunId) { setTxt($('saveStatus'), t.saveNoBridge); return; }
+  $('btnSaveResult').disabled = true;
+  try {
+    const saved = bridge.saveSimulation({
+      runId: currentRunId + '-lane-' + r.laneNo, athlete: rc.name,
+      dist: String(cfg.distance), stroke: STROKE_NAME[cfg.stroke], timeSec: r.finishTime, course: cfg.course,
+    });
+    lastSaveSig = currentRunId + '-lane-' + r.laneNo;
+    lastSaveWasDup = !!saved.duplicate;
+    lastSaveTimeTxt = saved.entry.timeFormatted || fmtClock(r.finishTime);
+    renderResults();
+  } catch (e) {
+    setTxt($('saveStatus'), t.saveFail(e.message));
+    $('btnSaveResult').disabled = false;
+  }
+};
+
+// ---------- FX emission (phase-accurate bursts + pooled particles + foam rings) ----------
+let fxMarks = [];
+const fxTmpV = new THREE.Vector3();
+function resetFX() {
+  fx.clear(); fxTime = 0;
+  sndState.mark = false; sndState.horn = false; sndState.touch = [];
+  fxMarks = racers.map(() => ({ phase: 'ready', prevPhase: null, kickAcc: 0, turnU: null, prevHandsY: null, entrySplashDone: false, pushSplashDone: false, finishDone: false, finishWave2: false }));
+}
+function crossedCycle(prevAbs, curAbs, offset) {
+  if (prevAbs == null) return false;
+  const delta = curAbs - prevAbs;
+  if (delta <= 0 || delta > 0.35) return false; // ignore time jumps; continuous substeps only
+  return Math.floor(curAbs - offset) > Math.floor(prevAbs - offset);
+}
+function emitAt(t, dt, infos) {
+  racers.forEach((r, i) => {
+    const ev = infos[i], p = r.group.position, dir = ev.dir || 1;
+    const mark = fxMarks[i] || (fxMarks[i] = { phase: 'ready', prevPhase: null, kickAcc: 0, turnU: null, prevHandsY: null, entrySplashDone: false, pushSplashDone: false, finishDone: false, finishWave2: false });
+
+    // Crisp hand-entry splash exactly where hands pierce the water, then secondary body-entry foam.
+    const inFlightAir = ev.phase === 'flight' || (ev.phase === 'backstart' && ev.u > 0.50);
+    if (inFlightAir && !mark.entrySplashDone) {
+      const hl = r.rig.boneWorldPos('handL', fxTmpV);
+      const hx = hl.x, hy = hl.y, hz = hl.z;
+      const hr = r.rig.boneWorldPos('handR', fxTmpV);
+      const my = (hy + hr.y) * 0.5;
+      if (mark.prevHandsY !== null && mark.prevHandsY > 0.035 && my <= 0.035) {
+        fx.spawn(hx, 0.04, hz, 112, { spread: 0.52, up: 4.0, forward: dir * 1.25, dirX: dir, jet: 1.1, size: 0.105, life: 1.0 });
+        fx.spawn(hx + dir * 0.15, -0.18, hz, 38, { spread: 0.36, up: 0.6, forward: dir * 0.9, size: 0.055, life: 1.15, bubble: true });
+        fx.ring(hx, hz, { r0: 0.28, r1: 2.5, life: 1.25, strength: 0.85 });
+        mark.entrySplashDone = true;
+      }
+      mark.prevHandsY = my;
+    }
+    if ((mark.phase === 'flight' || mark.phase === 'backstart') && ev.phase === 'underwater') {
+      if (!mark.entrySplashDone) {
+        fx.spawn(p.x + dir * 0.55, 0.04, r.laneZ, 104, { spread: 0.55, up: 3.8, forward: dir * 1.2, size: 0.105, life: 1.0 });
+        fx.ring(p.x + dir * 0.55, r.laneZ, { r0: 0.35, r1: 2.5, life: 1.2, strength: 0.8 });
+        mark.entrySplashDone = true;
+      } else {
+        fx.spawn(p.x, 0.03, r.laneZ, 42, { spread: 0.48, up: 2.0, forward: dir * 0.9, size: 0.085, life: 0.85 });
+        fx.ring(p.x + dir * 0.2, r.laneZ, { r0: 0.45, r1: 2.1, life: 1.1, strength: 0.5 });
+      }
+    }
+    // Backstroke launch churn at the wall/touchpad.
+    if (mark.phase === 'ready' && ev.phase === 'backstart') {
+      fx.spawn(-24.04, 0.03, r.laneZ, 34, { spread: 0.34, up: 1.8, forward: dir * 0.5, size: 0.07, life: 0.75 });
+      fx.spawn(-24.02, -0.15, r.laneZ, 20, { spread: 0.3, up: 0.35, forward: dir * 0.5, size: 0.05, life: 0.9, bubble: true });
+      fx.ring(-24.02, r.laneZ, { r0: 0.3, r1: 1.45, life: 0.9, strength: 0.5 });
+    }
+    if (ev.phase === 'backstart' && !mark.pushSplashDone && ev.u >= 0.48) {
+      mark.pushSplashDone = true;
+      fx.spawn(-24.06, 0.04, r.laneZ, 40, { spread: 0.36, up: 2.3, forward: dir * 0.8, size: 0.08, life: 0.8 });
+      fx.ring(-24.05, r.laneZ, { r0: 0.3, r1: 1.7, life: 1.0, strength: 0.55 });
+    }
+
+    // Underwater streamline & kick bubble wake (deterministic time accumulator)
+    if (ev.phase === 'underwater' || ev.phase === 'backstart') {
+      mark.kickAcc += dt;
+      if (mark.kickAcc >= 0.032) {
+        mark.kickAcc = 0;
+        fx.spawn(p.x - dir * 0.35, p.y + 0.05, r.laneZ, 4, { spread: 0.22, up: 0.28, forward: -dir * 0.25, size: 0.036, life: 1.25, bubble: true });
+        fx.spawn(p.x - dir * 0.95, p.y, r.laneZ, 2, { spread: 0.16, up: 0.22, size: 0.032, life: 1.1, bubble: true });
+        const hl = r.rig.boneWorldPos('handL', fxTmpV);
+        if (hl.y < -0.04) fx.spawn(hl.x, hl.y, hl.z, 1, { spread: 0.06, up: 0.18, size: 0.028, life: 0.85, bubble: true });
+        const hr = r.rig.boneWorldPos('handR', fxTmpV);
+        if (hr.y < -0.04) fx.spawn(hr.x, hr.y, hr.z, 1, { spread: 0.06, up: 0.18, size: 0.028, life: 0.85, bubble: true });
+      }
+    }
+
+    if (ev.phase === 'swim' && ev.strokePhase !== null) {
+      const ph = ev.strokePhase, prev = mark.prevPhase;
+      const continuous = prev !== null && ph >= prev && ph - prev < 0.35;
+
+      if (cfg.stroke === 'freestyle' || cfg.stroke === 'backstroke') {
+        // Two arms, offset by half cycle: L phase = ph, R phase = ph + 0.5
+        const arms = [['L', 0], ['R', 0.5]];
+        const isFree = cfg.stroke === 'freestyle';
+        const entryOff = isFree ? 0.0 : 0.0;
+        const pushOff = isFree ? 0.44 : 0.36;
+        for (const [suf, base] of arms) {
+          if (continuous && crossedCycle(prev, ph, base + entryOff)) {
+            const h = r.rig.boneWorldPos('hand' + suf, fxTmpV);
+            fx.spawn(h.x, Math.max(0.025, h.y), h.z, isFree ? 24 : 28,
+              { spread: 0.25, up: isFree ? 2.2 : 2.65, forward: -dir * 0.45, size: 0.07, life: 0.72 });
+            fx.spawn(h.x, Math.min(-0.035, h.y), h.z, 6,
+              { spread: 0.16, up: 0.35, forward: -dir * 0.35, size: 0.042, life: 0.65, bubble: true });
+            fx.ring(h.x, h.z, { r0: 0.14, r1: isFree ? 0.95 : 1.1, life: 0.72, strength: 0.45 });
+          }
+          if (continuous && crossedCycle(prev, ph, base + pushOff)) {
+            const h = r.rig.boneWorldPos('hand' + suf, fxTmpV);
+            fx.spawn(h.x, Math.max(0.03, h.y), h.z, isFree ? 46 : 38,
+              { spread: 0.26, up: isFree ? 3.0 : 2.7, forward: -dir * 0.9, dirX: -dir, jet: isFree ? 2.0 : 1.7, size: 0.088, life: 0.9, color: [0.96, 0.99, 1.0] });
+            fx.spawn(h.x, Math.min(-0.08, h.y), h.z, 10,
+              { spread: 0.18, up: 0.45, forward: -dir * 1.1, size: 0.052, life: 0.95, bubble: true });
+            fx.ring(h.x, h.z, { r0: 0.2, r1: isFree ? 1.4 : 1.3, life: 0.88, strength: 0.62 });
+          }
+        }
+        // Continuous flutter-kick surface spray behind feet
+        mark.kickAcc += dt;
+        const interval = isFree ? 0.075 : 0.09;
+        if (mark.kickAcc >= interval) {
+          mark.kickAcc = 0;
+          const foot = r.rig.boneWorldPos('foot' + ((Math.floor(t / interval) % 2) ? 'L' : 'R'), fxTmpV);
+          fx.spawn(foot.x, Math.max(0.03, foot.y), foot.z, 4,
+            { spread: 0.18, up: isFree ? 1.25 : 1.4, forward: -dir * 0.45, size: 0.06, life: 0.48 });
+          if (foot.y < -0.05) fx.spawn(foot.x, foot.y, foot.z, 3, { spread: 0.12, up: 0.32, forward: -dir * 0.4, size: 0.034, life: 0.95, bubble: true });
+        }
+      } else if (cfg.stroke === 'breaststroke') {
+        // Outsweep pull (0.27), inward power pull (0.40), whip-kick snap (0.64)
+        if (continuous && crossedCycle(prev, ph, 0.27)) {
+          const hl = r.rig.boneWorldPos('handL', fxTmpV);
+          fx.spawn(hl.x, Math.max(0.03, hl.y), hl.z, 8, { spread: 0.2, up: 1.6, forward: -dir * 0.4, size: 0.08, life: 0.6 });
+          const hr = r.rig.boneWorldPos('handR', fxTmpV);
+          fx.spawn(hr.x, Math.max(0.03, hr.y), hr.z, 8, { spread: 0.2, up: 1.6, forward: -dir * 0.4, size: 0.08, life: 0.6 });
+          fx.ring(p.x + dir * 0.45, r.laneZ, { r0: 0.25, r1: 1.2, life: 0.8, strength: 0.5 });
+        }
+        if (continuous && crossedCycle(prev, ph, 0.40)) {
+          const hl = r.rig.boneWorldPos('handL', fxTmpV);
+          fx.spawn(hl.x, Math.max(0.03, hl.y), hl.z, 12, { spread: 0.22, up: 2.2, forward: -dir * 0.7, dirX: -dir, jet: 0.9, size: 0.09, life: 0.72 });
+          const hr = r.rig.boneWorldPos('handR', fxTmpV);
+          fx.spawn(hr.x, Math.max(0.03, hr.y), hr.z, 12, { spread: 0.22, up: 2.2, forward: -dir * 0.7, dirX: -dir, jet: 0.9, size: 0.09, life: 0.72 });
+          fx.spawn(p.x + dir * 0.3, -0.12, r.laneZ, 10, { spread: 0.25, up: 0.4, forward: -dir * 0.5, size: 0.05, life: 0.85, bubble: true });
+          fx.ring(p.x + dir * 0.35, r.laneZ, { r0: 0.28, r1: 1.5, life: 0.9, strength: 0.58 });
+        }
+        if (continuous && crossedCycle(prev, ph, 0.64)) {
+          for (const suf of ['L', 'R']) {
+            const f = r.rig.boneWorldPos('foot' + suf, fxTmpV);
+            fx.spawn(f.x, Math.max(-0.2, f.y), f.z, 40,
+              { spread: 0.32, up: 2.15, forward: -dir * 1.3, dirX: -dir, jet: 2.1, size: 0.086, life: 0.88 });
+            fx.spawn(f.x, f.y, f.z, 8, { spread: 0.22, up: 0.4, forward: -dir * 0.8, size: 0.052, life: 0.9, bubble: true });
+            fx.spawn(f.x, f.y, f.z, 10, { spread: 0.2, up: 0.35, forward: -dir * 1.1, size: 0.04, life: 1.15, bubble: true });
+          }
+          fx.ring(p.x - dir * 0.4, r.laneZ, { r0: 0.3, r1: 1.85, life: 1.0, strength: 0.68 });
+        }
+      } else if (cfg.stroke === 'butterfly') {
+        // Simultaneous double-arm entry (0.02), kick 1 (0.14), power push (0.33), kick 2 + exit (0.40), fling trail (0.45)
+        if (continuous && crossedCycle(prev, ph, 0.02)) {
+          for (const suf of ['L', 'R']) {
+            const h = r.rig.boneWorldPos('hand' + suf, fxTmpV);
+            const hz = h.z;
+            fx.spawn(h.x, Math.max(0.03, h.y), hz, 48, { spread: 0.3, up: 3.0, forward: -dir * 0.35, size: 0.09, life: 0.88 });
+            fx.spawn(h.x, -0.06, hz, 8, { spread: 0.18, up: 0.4, forward: -dir * 0.3, size: 0.05, life: 0.85, bubble: true });
+            fx.ring(h.x, hz, { r0: 0.18, r1: 1.25, life: 0.85, strength: 0.58 });
+          }
+        }
+        if (continuous && crossedCycle(prev, ph, 0.14)) {
+          const f = r.rig.boneWorldPos('footL', fxTmpV);
+          fx.spawn(f.x, Math.max(0.02, f.y), r.laneZ, 14, { spread: 0.22, up: 1.55, forward: -dir * 0.4, size: 0.072, life: 0.55 });
+        }
+        if (continuous && crossedCycle(prev, ph, 0.33)) {
+          for (const suf of ['L', 'R']) {
+            const h = r.rig.boneWorldPos('hand' + suf, fxTmpV);
+            fx.spawn(h.x, Math.max(-0.1, h.y), h.z, 18, { spread: 0.22, up: 2.4, forward: -dir * 1.1, dirX: -dir, jet: 1.5, size: 0.095, life: 0.8 });
+          }
+          fx.spawn(p.x - dir * 0.2, -0.14, r.laneZ, 12, { spread: 0.28, up: 0.4, forward: -dir * 0.8, size: 0.055, life: 0.9, bubble: true });
+          fx.ring(p.x, r.laneZ, { r0: 0.28, r1: 1.6, life: 0.92, strength: 0.62 });
+        }
+        if (continuous && crossedCycle(prev, ph, 0.40)) {
+          // Kick 2 big tail splash timed with hand exit
+          const f = r.rig.boneWorldPos('footL', fxTmpV);
+          fx.spawn(f.x, Math.max(0.02, f.y), r.laneZ - 0.12, 44, { spread: 0.28, up: 2.9, forward: -dir * 0.7, dirX: -dir, jet: 1.3, size: 0.088, life: 0.88 });
+          fx.spawn(f.x, Math.max(0.02, f.y), r.laneZ + 0.12, 44, { spread: 0.28, up: 2.9, forward: -dir * 0.7, dirX: -dir, jet: 1.3, size: 0.088, life: 0.88 });
+          fx.spawn(f.x, Math.min(-0.06, f.y), r.laneZ, 12, { spread: 0.24, up: 0.35, forward: -dir * 0.9, size: 0.04, life: 1.1, bubble: true });
+          fx.ring(f.x, r.laneZ, { r0: 0.25, r1: 1.5, life: 0.85, strength: 0.58 });
+        }
+        if (continuous && crossedCycle(prev, ph, 0.45)) {
+          // Sparkling water flung off recovering hands over the surface
+          for (const suf of ['L', 'R']) {
+            const h = r.rig.boneWorldPos('hand' + suf, fxTmpV);
+            fx.spawn(h.x, Math.max(0.05, h.y), h.z, 12, { spread: 0.12, up: 0.75, forward: dir * 1.4, size: 0.058, life: 0.48 });
+          }
+        }
+      }
+      mark.prevPhase = ph;
+    } else {
+      mark.prevPhase = null;
+    }
+
+    if (ev.phase === 'turn') {
+      if (mark.turnU !== null && mark.turnU < 0.50 && ev.u >= 0.50) {
+        fx.spawn(p.x + dir * 0.35, 0.04, r.laneZ, 42, { spread: 0.48, up: 2.85, forward: -dir * 0.5, size: 0.095, life: 0.82 });
+        fx.spawn(p.x, -0.20, r.laneZ, 22, { spread: 0.32, up: 0.4, forward: -dir * 0.3, size: 0.05, life: 0.85, bubble: true });
+        fx.ring(p.x, r.laneZ, { r0: 0.3, r1: 1.9, life: 1.0, strength: 0.6 });
+      }
+      if (mark.turnU !== null && mark.turnU < 0.26 && ev.u >= 0.26) {
+        fx.ring(p.x, r.laneZ, { r0: 0.25, r1: 1.35, life: 0.85, strength: 0.38 });
+      }
+      mark.turnU = ev.u;
+    } else mark.turnU = null;
+    if (ev.phase === 'fade') mark.turnU = null;
+
+    // Finish touchpad celebration: gold + lane-color confetti burst & foam ring on touch
+    if (!mark.finishDone && t >= r.finishTime && t - r.finishTime < 0.4) {
+      mark.finishDone = true;
+      const wx = cfg.course === 'LCM' ? (dir > 0 ? 24.14 : -24.14) : (dir > 0 ? r.wallPosFace - 0.08 : -24.14);
+      const lc = hexToRgb01(cfg.racers[i] && cfg.racers[i].color);
+      fx.spawn(wx, 0.25, r.laneZ, 84, { spread: 0.85, up: 5.6, forward: -dir * 1.1, size: 0.15, life: 2.2, color: [1.0, 0.80, 0.24] });
+      fx.spawn(wx, 0.22, r.laneZ, 70, { spread: 0.8, up: 5.2, forward: -dir * 0.9, size: 0.13, life: 2.0, color: lc });
+      fx.spawn(wx, 0.04, r.laneZ, 48, { spread: 0.5, up: 2.8, forward: -dir * 0.6, size: 0.1, life: 0.95 });
+      fx.ring(wx, r.laneZ, { r0: 0.4, r1: 3.2, life: 1.4, strength: 0.9 });
+    }
+    if (!mark.finishWave2 && t >= r.finishTime + 0.18 && t - r.finishTime < 0.6) {
+      mark.finishWave2 = true;
+      const wx2 = cfg.course === 'LCM' ? (dir > 0 ? 24.14 : -24.14) : (dir > 0 ? r.wallPosFace - 0.08 : -24.14);
+      const lc2 = hexToRgb01(cfg.racers[i] && cfg.racers[i].color);
+      fx.spawn(wx2, 0.35, r.laneZ, 68, { spread: 1.0, up: 6.2, forward: -dir * 0.5, size: 0.14, life: 2.2, color: [1.0, 0.88, 0.42] });
+      fx.spawn(wx2, 0.35, r.laneZ, 56, { spread: 1.0, up: 5.6, forward: -dir * 0.4, size: 0.12, life: 2.0, color: lc2 });
+    }
+    mark.phase = ev.phase;
+  });
+}
+function stepFXTo(t, exact = true) {
+  if (t < fxTime - 0.001) resetFX();
+  const step = 1 / 30;
+  if (!exact && t - fxTime > 0.2) fxTime = t - 0.15; // drop backlog after stalls — no catch-up death spiral
+  let guard = 0, lastSubInfos = null;
+  const maxSteps = exact ? 6000 : 8;
+  while (fxTime < t - 1e-5 && guard < maxSteps) {
+    const dt = Math.min(step, t - fxTime);
+    fxTime += dt;
+    const subT = fxTime;
+    const subInfos = racers.map((r) => r.evalAt(subT));
+    emitAt(subT, dt, subInfos);
+    const lastSub = (fxTime >= t - 1e-5) || (guard === maxSteps - 1);
+    fx.update(dt, 9.8, lastSub);
+    lastSubInfos = subInfos;
+    guard++;
+  }
+  if (guard >= maxSteps && fxTime < t) {
+    fxTime = t;
+    lastSubInfos = racers.map((r) => r.evalAt(t));
+    fx.update(0, 9.8, true);
+  }
+  if (guard === 0) {
+    lastSubInfos = racers.map((r) => r.evalAt(t));
+    fx.update(0, 9.8, true);
+  }
+  return lastSubInfos;
+}
+
+// ---------- HUD ----------
+function hudStateText() {
+  const t = T();
+  if (isFinished()) return t.stFinish;
+  if (running) return isRacingClock() ? t.stRacing : t.stReady;
+  if (raceTime > 0.001) return t.stPaused;
+  return t.stReady;
+}
+function fmtDeltaShort(v) { return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
+
+function updateHUD(infos, stateTxt) {
+  const t = T(), c = cfg.course, u = t.unitShort(c);
+  setTxt($('hudClock'), fmtClock(raceTime));
+  setTxt($('hudState'), stateTxt);
+  setTxt($('hudEvent'), lang === 'zh' ? t.hudEvent(cfg.distance, t.strokes[cfg.stroke], u, t.courses[c]) : t.hudEvent(cfg.distance, STROKE_UPPER[cfg.stroke], u === '码' ? 'YD' : 'M', c === 'LCM' ? 'LCM 50M' : (c === 'SCM' ? 'SCM 25M' : 'SCY 25YD')));
+
+  let splitIndex = -1;
+  if (racers[0]) racers[0].splits.forEach((s, i) => { if (s.total <= raceTime + 1e-6) splitIndex = i; });
+  if (splitIndex >= 0 && racers[1] && racers[1].splits[splitIndex]) {
+    const split = racers[0].splits[splitIndex], delta = split.total - racers[1].splits[splitIndex].total;
+    const rel = Math.abs(delta) < 0.005 ? t.relEven : (delta < 0 ? t.relFast(Math.abs(delta).toFixed(2)) : t.relSlow(Math.abs(delta).toFixed(2)));
+    setTxt($('hudSplit'), t.hudSplitLine(split.distance, u, fmtClock(split.lap), fmtClock(split.total), rel));
+  } else setTxt($('hudSplit'), t.hudSplitEmpty(u));
+
+  racers.forEach((r, i) => {
+    const ref = laneHudRefs[i], rc = cfg.racers[i];
+    if (!ref) return;
+    const pct = clamp(infos[i].progress / cfg.distance, 0, 1) * 100;
+    const done = raceTime >= r.finishTime;
+    setTxt(ref.nameSpan, `L${rc.laneNo} ${rc.name}`);
+    setTxt(ref.em, done ? fmtClock(r.finishTime) : `${Math.round(infos[i].progress)} / ${cfg.distance} ${t.progressUnit(c)}`);
+    const w = pct.toFixed(1) + '%';
+    if (ref.fill.style.width !== w) ref.fill.style.width = w;
+  });
+
+  const ls = currentStartLightState();
+  venue.setStartLights(ls);
+  venue.updateRaceLights(raceTime, racers, infos);
+  updateRaceBanner();
+
+  const status = isFinished() ? 'FINISH' : running ? 'RACING' : 'READY';
+  const idxOrder = racers.map((_, i) => i).sort((a, b) => {
+    const pa = infos[a] ? infos[a].progress : 0, pb = infos[b] ? infos[b].progress : 0;
+    if (Math.abs(pb - pa) > 1e-6) return pb - pa;
+    return racers[a].finishTime - racers[b].finishTime;
+  });
+  const rankOf = new Array(racers.length).fill(1);
+  idxOrder.forEach((idx, pos) => { rankOf[idx] = pos + 1; });
+  const leadProg = infos[idxOrder[0]] ? infos[idxOrder[0]].progress : 0;
+  const asciiU = cfg.course === 'SCY' ? 'yd' : 'm';
+  const lightKey = `${ls.red ? 1 : 0}${ls.amber ? 1 : 0}${ls.green ? 1 : 0}`;
+  const nextBoardKey = `${cfg.course}|${cfg.distance}|${cfg.stroke}|${status}|${lightKey}|${rankOf.join('')}|${cfg.racers.map((r) => r.name).join('|')}`;
+  if (Math.abs(raceTime - boardAt) >= 0.2 || nextBoardKey !== boardKey) {
+    venue.board.update({
+      clock: fmtClock(raceTime),
+      event: `${cfg.distance} ${u === '码' ? 'YD' : 'M'} ${STROKE_UPPER[cfg.stroke]} · ${cfg.course}`,
+      status,
+      unit: asciiU,
+      lights: [ls.red, ls.amber, ls.green],
+      racers: racers.map((r, i) => ({
+        laneNo: r.laneNo, name: cfg.racers[i].name, color: cfg.racers[i].color,
+        progress: clamp(infos[i].progress / cfg.distance, 0, 1),
+        distance: cfg.distance, finished: raceTime >= r.finishTime, time: fmtClock(r.finishTime),
+        rank: rankOf[i],
+        gapTxt: rankOf[i] === 1 ? 'LEAD' : ('-' + Math.max(0, leadProg - (infos[i] ? infos[i].progress : 0)).toFixed(1) + asciiU),
+      })),
+    });
+    boardAt = raceTime; boardKey = nextBoardKey;
+  }
+}
+
+// ---------- Overhead tags ----------
+function analyticSpeed(r, t) {
+  const segs = r.segments;
+  if (!segs || !segs.length) return 0;
+  const seg = segs.find((s) => t <= s.t1 + 1e-6) || segs[segs.length - 1];
+  const dur = Math.max(1e-5, seg.t1 - seg.t0);
+  const u = clamp((t - seg.t0) / dur, 0, 1);
+  const dx = Math.abs(seg.x1 - seg.x0);
+  // RacerV3 swim/underwater/backstart/flight/turn advance x linearly with u; takeoff uses smoothstep.
+  if (seg.type === 'swim' || seg.type === 'underwater' || seg.type === 'backstart' || seg.type === 'flight') return dx / dur;
+  if (seg.type === 'turn') return dx / dur;
+  if (seg.type === 'takeoff') return dx * 6 * u * (1 - u) / dur;
+  return 0;
+}
+
+function updateTags(infos, liveDecayDt = 0) {
+  camera.updateMatrixWorld();
+  const resultsOpen = $('results') && !$('results').classList.contains('hidden');
+  const showAll = tagsVisible && !resultsOpen && infos && infos.length === tagEls.length;
+  let leadIdx = 0;
+  if (infos && infos.length) {
+    for (let i = 1; i < infos.length; i++) {
+      if (infos[i].progress > infos[leadIdx].progress + 1e-6) leadIdx = i;
+    }
+  }
+  const placed = [];
+  const W = innerWidth, H = innerHeight;
+  for (let i = 0; i < tagEls.length; i++) {
+    const tag = tagEls[i], el = tag.root;
+    if (!showAll || !racers[i]) {
+      if (el.style.display !== 'none') el.style.display = 'none';
+      continue;
+    }
+    const r = racers[i], info = infos[i];
+    const fadeOp = info.segType === 'fade' ? clamp(r.fadeOpacity, 0, 1) : 1;
+    if (fadeOp < 0.06) { el.style.display = 'none'; continue; }
+
+    r.rig.boneWorldPos('head', tagTmpV);
+    tagTmpV.y = Math.max(tagTmpV.y + 0.62, 0.78);
+    tagTmpV.project(camera);
+    if (tagTmpV.z > 1 || tagTmpV.z < -1) { el.style.display = 'none'; continue; }
+    let sx = (tagTmpV.x * 0.5 + 0.5) * W;
+    let sy = (-tagTmpV.y * 0.5 + 0.5) * H;
+    const camDist = Math.max(1, camera.position.distanceTo(r.group.position) + 0.8);
+    const scale = clamp(10.5 / camDist, 0.72, 1.12);
+
+    for (let pass = 0; pass < 2; pass++) {
+      for (const b of placed) {
+        if (Math.abs(sx - b.x) < 132 && sy < b.y + 58 && sy - 70 > b.y - 92) sy = b.y - 68;
+      }
+    }
+    placed.push({ x: sx, y: sy });
+    if (sx < -80 || sx > W + 80 || sy < -60 || sy > H + 100) { el.style.display = 'none'; continue; }
+
+    const movingPhase = (info.phase === 'swim' || info.phase === 'underwater' || info.phase === 'backstart'
+      || info.phase === 'turn' || info.phase === 'flight' || info.phase === 'takeoff');
+    const targetSpd = movingPhase ? analyticSpeed(r, raceTime) : 0;
+    tagSpeed[i] = liveDecayDt > 0 ? (tagSpeed[i] + (targetSpd - tagSpeed[i]) * (1 - Math.exp(-liveDecayDt * 10))) : targetSpd;
+
+    const tr = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) translate(-50%,-100%) scale(${scale.toFixed(3)})`;
+    if (el.style.transform !== tr) el.style.transform = tr;
+    if (el.style.display !== 'block') el.style.display = 'block';
+    const op = fadeOp.toFixed(2);
+    if (el.style.opacity !== op) el.style.opacity = op;
+    setTxt(tag.speed, tagSpeed[i].toFixed(2));
+    const bw = Math.min(100, tagSpeed[i] / 3.1 * 100).toFixed(0) + '%';
+    if (tag.bar.style.width !== bw) tag.bar.style.width = bw;
+    const showRank = info.progress > 0.05 && info.phase !== 'ready' && info.phase !== 'fade';
+    if (tag.rank) {
+      const rd = showRank ? 'inline-flex' : 'none';
+      if (tag.rank.style.display !== rd) tag.rank.style.display = rd;
+      if (showRank) setTxt(tag.rank, String(i === leadIdx ? 1 : 2));
+    }
+    el.classList.toggle('isLeader', showRank && i === leadIdx);
+  }
+}
+
+// ---------- Camera ----------
+function updateCamera(infos, dt = 0, allowGlide = false) {
+  if (!infos || !infos.length) return;
+  const leadIdx = infos.reduce((best, e, i) => (e.progress > infos[best].progress ? i : best), 0);
+  const inf = infos[leadIdx];
+  const p = racers[leadIdx].group.position;
+  const dir = inf.dir || 1;
+  if (overrideCam) {
+    camGlide = null;
+    camera.position.set(...overrideCam.cp);
+    controls.target.set(...overrideCam.ct);
+    controls.update();
+    applyRoofVisibility();
+    camera.updateMatrixWorld();
+    syncUnderwaterTint();
+    return;
+  }
+  if (camMode === 'free') {
+    // Free camera: never override position/target — user orbits, zooms and pans freely.
+    camGlide = null;
+    controls.update();
+    applyRoofVisibility();
+    syncUnderwaterTint();
+    return;
+  }
+  const tx = clamp(p.x, -25, 26), tz = p.z;
+  const shortCourse = cfg.course !== 'LCM';
+  const farFace = racers[0] && racers[0].wallPosFace !== undefined ? racers[0].wallPosFace : 24.314;
+
+  let px = camera.position.x, py = camera.position.y, pz = camera.position.z;
+  let gx = controls.target.x, gy = controls.target.y, gz = controls.target.z;
+  if (camMode === 'follow') {
+    px = tx - dir * 2.55; py = 1.95; pz = tz + 4.15;
+    gx = tx + dir * 0.9; gy = 0.05; gz = tz;
+  } else if (camMode === 'side') {
+    px = tx; py = 2.65; pz = tz + 6.9;
+    gx = tx; gy = 0.0; gz = tz;
+  } else if (camMode === 'underwater') {
+    const lp = racers[leadIdx].group.position, lz = racers[leadIdx].laneZ;
+    px = lp.x + dir * 2.2; py = Math.max(-1.25, Math.min(-0.44, lp.y - 0.05)); pz = lz + 1.05;
+    gx = lp.x + dir * 0.2; gy = Math.min(-0.24, Math.max(-1.4, lp.y)); gz = lz + 0.05;
+  } else if (camMode === 'start') {
+    const back = cfg.stroke === 'backstroke';
+    px = back ? -19.2 : -20.4; py = back ? 2.2 : 3.1; pz = back ? 5.8 : 6.8;
+    gx = back ? -23.2 : -24.7; gy = back ? 0.35 : 1.35; gz = back ? -1.1 : -1.0;
+  } else if (camMode === 'finish') {
+    const finishSeg = racers[0].segments.find((s) => s.type === 'fade');
+    if (finishSeg && shortCourse) {
+      const fx0 = finishSeg.x0, fdir = finishSeg.dir || 1;
+      px = fx0 - fdir * 5.2; py = 3.4; pz = 6.8;
+      gx = fx0 - fdir * 0.6; gy = 0.9; gz = 0;
+    } else {
+      const fdir = finishSeg ? finishSeg.dir : 1;
+      px = fdir * 20.6; py = 3.4; pz = 6.2;
+      gx = fdir * 25.3; gy = 1.55; gz = 0;
+    }
+  } else if (camMode === 'overview') {
+    const cx = shortCourse ? tx : clamp(tx - dir * 2.5, -17, 17);
+    px = cx - dir * 2.0; py = 6.4; pz = 11.2;
+    gx = cx + dir * 1.2; gy = 0.1; gz = -0.4;
+  }
+
+  // Smooth start-phase framing so block action and flight stay well framed (clears neighbor & end wall).
+  const inStartSeq = inf.phase === 'ready' || inf.phase === 'takeoff' || inf.phase === 'backstart' || inf.phase === 'flight' || inf.phase === 'underwater';
+  if (inStartSeq && camMode !== 'finish' && camMode !== 'overview' && camMode !== 'underwater') {
+    const startW = inf.phase === 'underwater' ? 1 - smooth01(0.15, 0.95, inf.u) : 1;
+    const back = cfg.stroke === 'backstroke';
+    let scx, scy, scz, sgx, sgy, sgz;
+    if (camMode === 'start') {
+      scx = px; scy = py; scz = pz; sgx = gx; sgy = gy; sgz = gz;
+    } else if (camMode === 'side') {
+      // Side-quarter from the lane-3 (-Z) side over open water: no swimmer 3 and ray passes ahead of block 3.
+      scx = p.x + (back ? 4.4 : 4.8); scy = back ? 1.7 : 2.45; scz = p.z - 3.8;
+      sgx = p.x + 0.2; sgy = back ? 0.26 : Math.max(0.35, p.y - 0.2); sgz = p.z;
+    } else {
+      // Broadcast front-quarter start view centered between both lanes, out over water so zero block occlusion.
+      const midZ = racers.length > 1 ? (racers[0].laneZ + racers[1].laneZ) * 0.5 : p.z;
+      scx = p.x + (back ? 4.3 : 4.5); scy = back ? 2.15 : 2.65; scz = midZ + 2.9;
+      sgx = p.x + 0.15; sgy = back ? 0.32 : 1.85; sgz = midZ;
+    }
+    px = px + (scx - px) * startW; py = py + (scy - py) * startW; pz = pz + (scz - pz) * startW;
+    gx = gx + (sgx - gx) * startW; gy = gy + (sgy - gy) * startW; gz = gz + (sgz - gz) * startW;
+  }
+  if (allowGlide && camGlide) {
+    const elapsed = Math.max(0, (performance.now() - camGlide.startMs) / 1000);
+    const k = smooth01(0, camGlide.dur, elapsed);
+    camera.position.set(
+      camGlide.fromP.x + (px - camGlide.fromP.x) * k,
+      camGlide.fromP.y + (py - camGlide.fromP.y) * k,
+      camGlide.fromP.z + (pz - camGlide.fromP.z) * k,
+    );
+    controls.target.set(
+      camGlide.fromT.x + (gx - camGlide.fromT.x) * k,
+      camGlide.fromT.y + (gy - camGlide.fromT.y) * k,
+      camGlide.fromT.z + (gz - camGlide.fromT.z) * k,
+    );
+    if (elapsed >= camGlide.dur) camGlide = null;
+  } else {
+    camera.position.set(px, py, pz);
+    controls.target.set(gx, gy, gz);
+  }
+  controls.update();
+  applyRoofVisibility();
+  camera.updateMatrixWorld();
+  syncUnderwaterTint();
+}
+
+function poseAndFXAt(t, exactFX) {
+  raceTime = t;
+  return stepFXTo(t, exactFX);
+}
+
+// Deterministic render at exact time t (used by UI rebuilds and QA inspect).
+function renderAt(t) {
+  if (!racers.length || !venue) return;
+  const infos = poseAndFXAt(t, true);
+  waterClock = t;
+  venue.update(waterClock, racers);
+  updateHUD(infos, hudStateText());
+  camGlide = null;
+  updateCamera(infos);
+  updateTags(infos);
+  lastInfos = infos;
+  venue.render(scene, camera, { forceMaps: true });
+  needsRender = false;
+}
+
+async function boot() {
+  setTxt($('loadSub'), T().loadVenue);
+  venue = await buildVenue(scene, loader, renderer);
+  venue.setCourse(cfg.course);
+  envTex = buildNatatoriumEnv();
+  applyEnvToDecor();
+  buildSkyDome();
+  applyQuality(qualityMode, true, false);
+  const sw = await loader.loadAsync('./race_assets/swimmer.glb?v=4');
+  sw.scene.traverse((o) => { if (o.isMesh && !swimmerSource) swimmerSource = o; });
+  if (!swimmerSource) throw new Error('swimmer.glb mesh not found');
+  if (swimmerSource.material && swimmerSource.material.map) {
+    swimmerSource.material.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  }
+  setTxt($('loadSub'), T().loadSwimmer);
+  rebuild();
+
+  // Identify natatorium roof meshes so the Roof button and high Free-camera views work cleanly.
+  scene.updateMatrixWorld(true);
+  roofMeshes = [];
+  const rootGroup = venue.root;
+  if (rootGroup) {
+    rootGroup.traverse((o) => {
+      if (!o.isMesh || !o.visible) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+      if (bb.min.y > 8.5) roofMeshes.push(o);
+    });
+  }
+  applyRoofVisibility();
+
+  applyLang();
+  $('loading').classList.add('hidden');
+  window.__simReady = true;
+}
+boot().catch((e) => {
+  console.error(e);
+  setTxt($('loadSub'), T().loadFail(e && e.message ? e.message : String(e)));
+});
+
+let resizeQueued = false;
+function requestResize() {
+  needsRender = true;
+  if (resizeQueued) return;
+  resizeQueued = true;
+  requestAnimationFrame(() => {
+    resizeQueued = false;
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, qualityPixelCap(qualityMode)));
+    renderer.setSize(innerWidth, innerHeight);
+    fx.setPixelRatio(renderer.getPixelRatio());
+    if (venue) venue.resize();
+    needsRender = true;
+    bumpMapBoost();
+  });
+}
+addEventListener('resize', requestResize);
+
+// Pause rendering & auto-pause race when simulator is scrolled out of view or tab is hidden.
+const visObserver = new IntersectionObserver((entries) => {
+  const e = entries[entries.length - 1];
+  const vis = !!(e && e.isIntersecting && e.intersectionRatio > 0.005);
+  if (vis !== simVisible) {
+    simVisible = vis;
+    if (!vis && running) { running = false; syncButtons(); }
+  }
+}, { threshold: [0, 0.005] });
+visObserver.observe(renderer.domElement);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && running) { running = false; syncButtons(); }
+});
+
+function computeVisibleNow() {
+  if (!simVisible || document.hidden) return false;
+  try { if (window.parent && window.parent !== window && window.parent.document && window.parent.document.hidden) return false; } catch (e) {}
+  return true;
+}
+
+applyLang();
+renderAt(0);
+
+const clock = new THREE.Clock();
+let langSyncTimer = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  const rawDt = clock.getDelta();
+  if (!computeVisibleNow() || !venue || !racers.length) return;
+
+  const dt = Math.min(0.05, Math.max(0.0001, rawDt));
+  // Water clock runs on real time — surface flows BEFORE race start, during pause and after finish.
+  waterClock += dt;
+
+  // Honest rolling 1-second frame statistics (all frames included, no >250ms exclusion).
+  perfFrames++; perfSeconds += rawDt; perfWorstMs = Math.max(perfWorstMs, rawDt * 1000);
+  frameTimes[ftIdx] = rawDt * 1000; ftIdx = (ftIdx + 1) % frameTimes.length; ftCount = Math.min(frameTimes.length, ftCount + 1);
+  if (perfSeconds >= 1) {
+    perfFPS = Math.round(perfFrames / perfSeconds);
+    const arr = Array.from(frameTimes.slice(0, ftCount)).sort((a, b) => a - b);
+    perfAvgMs = arr.reduce((a, b) => a + b, 0) / Math.max(1, arr.length);
+    perfP95Ms = arr.length ? arr[Math.floor(arr.length * 0.95)] : perfAvgMs;
+    perfFrames = 0; perfSeconds = 0; perfWorstMs = 0;
+  }
+
+  if (running) {
+    const end = maxClimbEnd();
+    raceTime = Math.min(end, raceTime + dt);
+    const infos = poseAndFXAt(raceTime, false);
+    tickRaceSound(raceTime);
+    venue.update(waterClock, racers);
+    updateHUD(infos, hudStateText());
+    updateCamera(infos, dt, true);
+    updateTags(infos, dt);
+    lastInfos = infos;
+    if (raceTime >= end - 1e-6) {
+      running = false;
+      syncButtons();
+      showResults();
+    }
+  } else {
+    if (overrideCam || camMode !== 'free') updateCamera(lastInfos || racers.map((r) => r.lastEval || r.evalAt(raceTime)), dt, true);
+    else { controls.update(); applyRoofVisibility(); camGlide = null; syncUnderwaterTint(); }
+    updateTags(lastInfos || racers.map((r) => r.lastEval || r.evalAt(raceTime)), dt);
+    venue.update(waterClock, racers);
+  }
+  venue.render(scene, camera, { forceMaps: performance.now() < mapBoostUntil });
+  needsRender = false;
+
+  // Keep standalone mode aligned with localStorage language changes if not manually overridden.
+  if (!langManual) {
+    langSyncTimer += dt;
+    if (langSyncTimer > 1.5) {
+      langSyncTimer = 0;
+      const parentL = readParentLang();
+      if (parentL !== lang) setLang(parentL, false);
+    }
+  } else if (performance.now() > fsMsgUntil && fsMsgUntil > 0) {
+    fsMsgUntil = 0;
+    setTxt($('camHint'), camMode === 'free' ? T().hintFree : T().hintPreset);
+  }
+}
+animate();
+
+// Keyboard shortcuts: 1-7 camera presets, Space start/pause (never hijack typing or focused buttons).
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.code === 'Space') {
+    if (tag === 'BUTTON') return;
+    e.preventDefault();
+    if (running) $('btnPause').click(); else $('btnStart').click();
+  } else if (/^Digit[1-7]$/.test(e.code)) {
+    const modes = ['follow', 'side', 'underwater', 'start', 'finish', 'overview', 'free'];
+    const m = modes[parseInt(e.code.slice(5), 10) - 1];
+    const btn = $('camBar').querySelector(`button[data-c="${m}"]`);
+    if (btn) btn.click();
+  }
+});
+
+window.__sim = {
+  setTime(t) { running = false; camGlide = null; syncButtons(); renderAt(t); },
+  setCamera(c) { camMode = c; overrideCam = null; camGlide = null; updateCamButtons(); renderAt(raceTime); },
+  setQuality(q) { applyQuality(q); },
+  get quality() { return qualityMode; },
+  resetPerfStats() { perfFrames = 0; perfSeconds = 0; ftIdx = 0; ftCount = 0; perfWorstMs = 0; perfAvgMs = 16; perfP95Ms = 16; perfFPS = 60; frameTimes.fill(0); },
+  setSound(on) { soundOn = !!on; syncSoundBtn(); },
+  get soundOn() { return soundOn; },
+  get bannerText() { return $('raceBanner') ? $('raceBanner').textContent : ''; },
+  get lightsState() { return currentStartLightState(); },
+  get underwaterTintOn() { return $('uwTint') && $('uwTint').style.opacity === '1'; },
+  setCamPos(cp, ct) { overrideCam = cp && ct ? { cp, ct } : null; renderAt(raceTime); },
+  setRelCam(camo, taro) {
+    const p = racers[0].group.position;
+    overrideCam = { cp: [p.x + camo[0], p.y + camo[1], p.z + camo[2]], ct: [p.x + taro[0], p.y + taro[1], p.z + taro[2]] };
+    renderAt(raceTime);
+  },
+  setPanel(open) { setPanel(open); },
+  setCfg(c) { Object.assign(cfg, c); if (!COURSES[cfg.course]) cfg.course = 'LCM'; rebuild(); },
+  setCourse(c) { setCourse(c); },
+  setLang(l) { setLang(l, true); },
+  loadPB,
+  showResults,
+  get splitData() { return racers.map((r) => r.splits.map((s) => ({ distance: s.distance, step: s.step, total: s.total, lap: s.lap }))); },
+  get raceConfig() { return JSON.parse(JSON.stringify(cfg)); },
+  get finishTimes() { return racers.map((r) => r.finishTime); },
+  get fadeStates() { return racers.map((r) => ({ opacity: r.fadeOpacity, materials: r.fadeMaterials.map((f) => f.m.opacity) })); },
+  get segments() { return racers[0].segments.map((s) => ({ type: s.type, t0: +s.t0.toFixed(2), t1: +s.t1.toFixed(2), x0: s.x0, x1: s.x1 })); },
+  get allSegments() { return racers.map((r) => r.segments.map((s) => ({ type: s.type, t0: +s.t0.toFixed(2), t1: +s.t1.toFixed(2), x0: s.x0, x1: s.x1 }))); },
+  get racerPos() { return racers.map((r) => ({ x: +r.group.position.x.toFixed(2), y: +r.group.position.y.toFixed(2), z: +r.group.position.z.toFixed(2) })); },
+  get progress() { return +racers[0].evalAt(raceTime).progress.toFixed(2); },
+  get progressAll() { return racers.map((r) => r.evalAt(raceTime).progress / r.distance); },
+  get raceTime() { return raceTime; },
+  get waterTime() { return waterClock; },
+  get lang() { return lang; },
+  get camMode() { return camMode; },
+  get panelOpen() { return !$('panel').classList.contains('collapsed'); },
+  get camState() { return { camMode, pos: camera.position.toArray(), target: controls.target.toArray() }; },
+  get tagStates() {
+    return tagEls.map((t) => ({
+      display: t.root.style.display, text: t.speed.textContent, lane: t.root.querySelector('.swTagLane').textContent,
+      transform: t.root.style.transform, opacity: t.root.style.opacity,
+    }));
+  },
+  inspect(t, cp, ct, openPanel = false) { setPanel(openPanel); overrideCam = cp && ct ? { cp, ct } : null; renderAt(t); },
+  debugPose(t) {
+    renderAt(t);
+    return racers[0].rig.bones.filter(b => /foot|hand|fingers|toe|hips/.test(b.name)).map(b => {
+      const v = new THREE.Vector3(); b.getWorldDirection(v);
+      const p = new THREE.Vector3(); b.getWorldPosition(p);
+      return { name: b.name, dir: [v.x, v.y, v.z].map(x => +x.toFixed(2)), pos: [p.x, p.y, p.z].map(x => +x.toFixed(2)) };
+    });
+  },
+  async captureComposite(uiOnly = false) {
+    const w = 1280, h = 720;
+    const off = document.createElement('canvas'); off.width = w; off.height = h;
+    const ctx = off.getContext('2d');
+    if (!uiOnly) { venue.render(scene, camera, { forceMaps: true }); ctx.drawImage(renderer.domElement, 0, 0, w, h); }
+    const css = [...document.styleSheets].map((s) => { try { return [...s.cssRules].map((r) => r.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
+    const wrap = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+    wrap.setAttribute('style', `position:relative;width:${w}px;height:${h}px;overflow:hidden;font-family:'Segoe UI','Microsoft YaHei',sans-serif`);
+    const st = document.createElementNS('http://www.w3.org/1999/xhtml', 'style');
+    st.textContent = css; wrap.appendChild(st);
+    ['panelTab', 'panel', 'hud', 'camBar', 'topTools'].forEach((id) => { const n = document.getElementById(id); if (n) wrap.appendChild(n.cloneNode(true)); });
+    const hintEl = document.querySelector('.hint'); if (hintEl) wrap.appendChild(hintEl.cloneNode(true));
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('width', w); svg.setAttribute('height', h);
+    const fo = document.createElementNS(svgNS, 'foreignObject');
+    fo.setAttribute('width', '100%'); fo.setAttribute('height', '100%');
+    fo.appendChild(wrap); svg.appendChild(fo);
+    const str = new XMLSerializer().serializeToString(svg);
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('SVG image load failed')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str); });
+    ctx.drawImage(img, 0, 0, w, h);
+    return off.toDataURL(uiOnly ? 'image/png' : 'image/webp', 0.86);
+  },
+  render() { venue.render(scene, camera, { forceMaps: true }); },
+  get waterStats() { return venue.waterSystem.stats; },
+  get performanceStats() {
+    return { fps: perfFPS, quality: qualityMode, avgMs: +perfAvgMs.toFixed(1), p95Ms: +perfP95Ms.toFixed(1), worstMs: +perfWorstMs.toFixed(1), pixelRatio: renderer.getPixelRatio(),
+      particles: fx.activeCount, activeRings: fx.rings.filter(r => r.active).length, water: venue.waterSystem.stats, raceTime: +raceTime.toFixed(3), waterClock: +waterClock.toFixed(3), running, simVisible };
+  },
+  setDebug(o) {
+    if (o.water !== undefined) venue.setWaterVisible(o.water);
+    if (o.fx !== undefined) { fx.points.visible = o.fx; fx.ringMesh.visible = o.fx; }
+    renderAt(raceTime);
+  },
+  setRacerVisible(i, v) { if (racers[i]) { racers[i].group.visible = !!v; renderAt(raceTime); } },
+  sampleBones(times, idx = 0) {
+    const r = racers[idx]; if (!r) return [];
+    const names = ['hips','head','upperArmL','upperArmR','forearmL','handL','handR','thighL','shinL','shinR','footL','footR','toeL','toeR'];
+    const tmp = new THREE.Vector3();
+    const out = [];
+    for (const t of times) {
+      const ev = r.evalAt(t);
+      r.rig.updateWorld();
+      const row = { t: +t.toFixed(4), segType: ev.segType, phase: ev.phase, u: +ev.u.toFixed(4), progress: +ev.progress.toFixed(4), grp: [+r.group.position.x.toFixed(4), +r.group.position.y.toFixed(4), +r.group.position.z.toFixed(4)] };
+      for (const n of names) {
+        const b = r.rig.bones[r.rig.bi(n)];
+        if (!b) continue;
+        b.getWorldPosition(tmp);
+        row[n] = [+tmp.x.toFixed(4), +tmp.y.toFixed(4), +tmp.z.toFixed(4)];
+      }
+      const tl = r.rig.fingertipWorld('L', tmp);
+      row.tipL = [+tl.x.toFixed(4), +tl.y.toFixed(4), +tl.z.toFixed(4)];
+      const tr = r.rig.fingertipWorld('R', tmp);
+      row.tipR = [+tr.x.toFixed(4), +tr.y.toFixed(4), +tr.z.toFixed(4)];
+      out.push(row);
+    }
+    // Restore current render pose so subsequent inspect/render is clean
+    r.evalAt(raceTime);
+    return out;
+  },
+  debugBones(t, idx = 0) {
+    renderAt(t);
+    const r = racers[idx]; if (!r) return null;
+    const names = ['hips','head','upperArmL','upperArmR','forearmL','forearmR','handL','handR','thighL','thighR','shinL','shinR','footL','footR','toeL','toeR'];
+    const out = { group: r.group.position.toArray().map(v => +v.toFixed(3)), segType: r.lastEval && r.lastEval.segType, segU: r.lastEval && r.lastEval.segU, phase: r.lastEval && r.lastEval.phase };
+    for (const n of names) {
+      const b = r.rig.bones[r.rig.bi(n)];
+      if (!b) continue;
+      const p = new THREE.Vector3(); b.getWorldPosition(p);
+      out[n] = [+p.x.toFixed(3), +p.y.toFixed(3), +p.z.toFixed(3)];
+    }
+    out.tipL = r.rig.fingertipWorld('L', new THREE.Vector3()).toArray().map(v => +v.toFixed(3));
+    out.tipR = r.rig.fingertipWorld('R', new THREE.Vector3()).toArray().map(v => +v.toFixed(3));
+    return out;
+  },
+  raycastScene(from, to) {
+    const o = new THREE.Vector3(...from), d = new THREE.Vector3(...to).sub(o);
+    const len = d.length(); d.normalize();
+    const rc = new THREE.Raycaster(o, d, 0, len);
+    return rc.intersectObjects(scene.children, true).filter(h => h.object.visible).slice(0, 8).map(h => ({
+      name: h.object.name || (h.object.parent && h.object.parent.name) || '', dist: +h.distance.toFixed(3),
+      point: [+h.point.x.toFixed(3), +h.point.y.toFixed(3), +h.point.z.toFixed(3)],
+    }));
+  },
+};
+</script>
+</body>
+</html>

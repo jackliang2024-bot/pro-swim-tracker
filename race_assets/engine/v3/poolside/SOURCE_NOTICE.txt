@@ -1,0 +1,19 @@
+Poolside Club water-system provenance
+
+Upstream project: https://github.com/mike007jd/poolside-club
+Upstream author: mike007jd
+Integrated with the author's permission, as stated by the AquaTrack project owner.
+
+Adapted sources:
+- src/ripples.js: damped height-field solver, Wasm ABI, texture packing and JS fallback.
+- src/shaders.js: wave-map sampling, caustics, foam, reflection/refraction and absorption algorithms.
+- assets/wave.png: upstream wave texture.
+- libs/ripples.wasm: upstream height-field solver.
+
+AquaTrack adaptations:
+- Two independent world-space wave fields follow the two Race Simulator athletes.
+- Actual swimmer hand/fingertip positions drive contacts and foam.
+- Three.js render targets provide scene-color/depth refraction and mirrored-camera reflection.
+- The upstream game, controller, economy, advertising and platform layers are not included.
+
+The Three.js MIT license in the upstream libs/LICENSE applies to Three.js, not to the Poolside Club water system. This notice records provenance and does not replace or broaden the author's permission or any third-party asset terms.

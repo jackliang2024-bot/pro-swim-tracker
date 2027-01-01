@@ -1,0 +1,40 @@
+# ---- Local raw assets, 8K textures & source references (kept on your computer only) ----
+/assests/
+/pool tiles/
+/new swimming pool/
+/java_pool/
+/env/
+/backups/
+/.screenshots/
+/_qa*/
+/_qa_polish/
+/github-upload/
+
+# ---- Unused / superseded models and legacy scripts inside race_assets ----
+/race_assets/swimmer_0*.glb
+/race_assets/olympic_swimming_venue.glb
+/race_assets/starting_block.glb
+/race_assets/engine/motion.js
+/race_assets/engine/racer.js
+/race_assets/engine/rig.js
+/race_assets.zip
+
+# ---- Old prototypes, backups & local comparison screenshots ----
+*.bak
+/race_v2.html
+/race_v3.html
+/race_*.png
+
+# ---- Node / OS / editor / cache ----
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+__pycache__/
+*.pyc
+.env
+.env.*
+.vscode/
+.idea/
