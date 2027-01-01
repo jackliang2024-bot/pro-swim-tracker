@@ -1,260 +1,212 @@
 # AquaTrack · Pro Swim Tracker
 
-## 🌐 在线网站直达 / Live Demo（点此直接进入网站，无需下载）
+[![Open Live Website](https://img.shields.io/badge/Live%20Demo-Open%20AquaTrack-06b6d4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jackliang2024-bot.github.io/pro-swim-tracker/)
 
-### 👉 **[点击这里打开 AquaTrack 网站](https://jackliang2024-bot.github.io/pro-swim-tracker/)**
-### 👉 **[https://jackliang2024-bot.github.io/pro-swim-tracker/](https://jackliang2024-bot.github.io/pro-swim-tracker/)**
+## 🌐 Live Demo — Open the Website Directly (No Download Needed)
 
-> **为什么点 `.bat` 只会看到代码？**
-> GitHub 网页是代码仓库，点任何文件（如 `启动AquaTrack.bat`）都只是在**在线预览源代码**，不会运行它。
-> - **想直接用网站**：点上面蓝色的在线网址即可（手机、电脑都能打开，可收藏/分享）。
-> - **`.bat` 怎么用**：它只在你自己的 Windows 电脑上生效——先把整个仓库下载/克隆到本地（**Code → Download ZIP**，解压后双击 `启动AquaTrack.bat`），它会在你电脑上启动本地服务器并自动打开浏览器进入网站。
+👉 **[Click here to open AquaTrack](https://jackliang2024-bot.github.io/pro-swim-tracker/)**
+🔗 **[https://jackliang2024-bot.github.io/pro-swim-tracker/](https://jackliang2024-bot.github.io/pro-swim-tracker/)**
 
----
-
-一个纯前端的游泳训练与比赛平台：包含成绩与 PB 管理、配速换算、泳姿标准、训练日志、3D 比赛模拟器（Race Simulator）以及保护隐私的本地 AI 动作分析。无需构建步骤、无需后端服务器即可运行；托管到 **GitHub Pages** 即可直接上线。
-
-> 纯静态网站（HTML / CSS / 原生 ES Modules JavaScript），总运行文件约 **23 MB**，最大单文件约 **15.4 MB**，远低于 GitHub 100 MB 单文件限制（也低于网页上传 25 MB 限制）。
+> **Why does clicking a `.bat` file here only show code?**
+> GitHub is a code repository: clicking any file on this page (such as `启动AquaTrack.bat`) only **previews its source code as text** — it never runs it in the browser.
+> - **Just want to use the app?** Click the live website link above (works on phones and computers, easy to bookmark and share).
+> - **Want to run the `.bat` launcher locally on Windows?** Click **`Code` → `Download ZIP`** on this page, extract the ZIP on your computer, and double-click `启动AquaTrack.bat`. It starts a local server on your PC and opens the website automatically in your browser.
 
 ---
 
-## ✨ 功能一览
+A pure front-end swim training and competition platform: PB & time tracking, pace conversion, time standards, training logs, an 8-lane **3D Race Simulator**, and privacy-first **local AI motion analysis**. Zero build step and no backend server required — hosted directly on **GitHub Pages**.
 
-主站共 **16 个功能页面**，支持 **中文 / English 一键切换**、深色主题与自定义背景：
+- **Pure static app**: HTML, CSS and native ES Modules JavaScript.
+- **Compact release**: ~22.4 MB total across 36 runtime files; largest single file ~15.4 MB (well below GitHub's 100 MB limit and the 25 MB browser-upload limit).
+- **Bilingual UI**: one-click **English / 中文** switch across the main site and the simulator (pure target language, no mixed UI strings).
 
-| 模块 | 说明 |
+---
+
+## ✨ Features
+
+The main site has **16 functional pages**, dark themes, custom backgrounds and a persistent swimmer profile:
+
+| Module | What it does |
 | --- | --- |
-| Dashboard（仪表盘） | Overview 总览、PB 摘要、本周训练概览、快捷入口（非 Overview 子页不再重复显示 Download 卡片） |
-| Swimming Records（游泳记录） | 录入成绩（含池型 LCM/SCM/SCY 与泳姿距离）、编辑删除、真实 PB 与模拟赛成绩隔离 |
-| Training Log（训练日志） | 记录每次训练的距离、内容、RPE 强度与备注 |
-| Goals（目标） | 设定目标成绩并追踪完成进度 |
-| Leaderboard（排行榜） | 合并后的 **Public Leaderboard + Weekly Challenge**（原独立 Friends Ranking 已移除；本地个人排名保留） |
-| Weekly Card（周报卡） | Canvas 生成精美周总结卡片，一键下载 PNG 分享 |
-| AI Motion Analysis（AI 动作分析） | 浏览器本地 MediaPipe 姿态分析（**视频不上传服务器**）、纠错建议、**纠正后标准泳姿 3D 示范**与**参考模仿视频**（支持 0.25× 慢放） |
-| Race Simulator（3D 比赛模拟器） | 见下方详细介绍 |
-| Performance Analytics（数据分析） | Chart.js 成绩曲线、进步趋势、泳姿分布 |
-| Training Calendar（训练日历） | 月历视图查看训练与打卡分布 |
-| Time Standards（成绩标准） | USA Swimming / Swimcloud 分年龄组达标线对照 |
-| Time Converter（成绩换算） | 50m / 25m / 25y 池型换算与成绩预测 |
-| Swim Timers（计时器） | 多泳道秒表计时与分段记录 |
-| Dryland Coach（陆上训练） | 游泳专项陆上力量与核心训练动作指导 |
-| Set Builder（训练计划生成） | 按距离/强度生成训练组合，附离线动作指导对话 |
-| Profile & Settings（个人与设置） | **自定义头像上传与裁剪**、泳者资料、背景主题、中英语言、本地数据备份导出/导入 |
+| **Dashboard** | Overview summary, PB highlights, weekly volume and quick shortcuts (Download cards appear only on the Overview sub-tab) |
+| **Swimming Records** | Log swims by distance, stroke and course (`LCM` / `SCM` / `SCY`); edit/delete; real PBs kept separate from simulation results |
+| **Training Log** | Log sessions with distance, sets, RPE intensity and notes |
+| **Goals** | Set target times and weekly volume goals and track progress |
+| **Leaderboard** | Unified **Public Leaderboard + Weekly Challenge** (separate Friends Ranking removed; personal local ranking retained) |
+| **Weekly Card** | Canvas-rendered weekly recap card with one-click PNG download |
+| **AI Motion Analysis** | In-browser MediaPipe pose analysis (**videos never leave your device**), technique feedback, **3D corrected-technique demo** and an **uploadable reference video** player with 0.25× slow motion |
+| **Race Simulator** | 8-lane 3D natatorium — see highlights below |
+| **Performance Analytics** | Chart.js progression curves, PR trends and stroke distribution |
+| **Training Calendar** | Monthly calendar view with per-day training details |
+| **Time Standards** | Age-group standards reference (USA Swimming / Swimcloud style benchmarks) |
+| **Time Converter** | Convert and predict times across `50m`, `25m` and `25yd` pools |
+| **Swim Timers** | Multi-lane stopwatch timers with splits |
+| **Dryland Coach** | Swim-specific dryland strength and core routines |
+| **Set Builder** | Generate swim sets by distance/intensity, plus an offline-capable AI coach chat (bring your own API key) |
+| **Profile & Settings** | **Custom avatar upload & center-crop**, swimmer details, background themes, language switch, JSON backup export/import |
 
 ---
 
-## 🏊 新版 Race Simulator 亮点
+## 🏊 Race Simulator Highlights
 
-- **8 道标准游泳馆**，真实高清水面折射/反射与池底波光（Poolside 高度场求解器 + Three.js 渲染）。
-- **三种泳池长度**：`50m 长池 (LCM)`、`25m 短池 (SCM)`、`25yd 短池 (SCY)`，外加自定义距离；四种泳姿（自由泳、仰泳、蛙泳、蝶泳）全套出发台动作、水下腿、转身与冲刺。
-- **读取我的 PB 影子对手**：从主站真实游泳记录载入同泳姿、同距离、同池型的 PB 作为对手（第 5 道影子 PB）。
-- **三档画质**：`高清 HD`（默认，兼顾清晰度与流畅）/ `超清 ULTRA` / `流畅 FAST`，顶部一键切换；适配高分屏系统缩放。
-- **炫酷镜头系统**：
-  - `追踪` `侧面` `水下`（潜入水下蓝雾环境跟拍）`出发台` `终点` `全景`（自动跟随领先者，不再游出画面）`自由`（鼠标拖拽旋转、滚轮缩放、右键/双指平移，任何地方都能看）。
-  - 手动切镜头为平滑推拉运镜；全屏模式一键进入。
-  - 键盘快捷键：`1`–`7` 切换镜头，`Space` 开始 / 暂停。
-- **出发与终点仪式感**：出发前琥珀预备灯 → 红色就位灯 → 绿色出发灯联动（池岸三灯位信号灯柱 + 8 个出发台 LED 灯条 + Web Audio 发令音，可静音），选手头顶实时泳道与速度标签、名次徽章。
-- **超清 LED 实时大屏**：名次牌、泳道彩色胶囊、进度条、领先差距（`LEAD` / `-0.8m`）与三灯号同步；率先触壁触发金 + 泳道色礼花炮与冠军横幅。
-- **设置面板自动收回**：点击开始比赛后左侧设置面板自动收起，比赛过程视野干净。
-- **纯净语言模式**：界面只使用当前所选语言（纯中文或纯英文），不混入多余内部信息。
+- **8-lane natatorium** with high-resolution water refraction/reflection, caustics and a real-time wave heightfield solver.
+- **Three pool lengths**: `50m LCM`, `25m SCM`, `25yd SCY`, plus custom distances; **all four strokes** (freestyle, backstroke, breaststroke, butterfly) with tuned starts, underwater phases, turns and finishes.
+- **PB ghost opponent**: load your real PB for the same stroke, distance and course from the main site into Lane 5 as a shadow competitor.
+- **Three quality presets**: `HD` (default, balanced sharpness and FPS) / `ULTRA` / `FAST`, switchable from the top toolbar and friendly to Windows 125% / 150% display scaling.
+- **Camera system**:
+  - `Follow`, `Side`, **`Underwater`** (dives below the surface with deep-blue fog, bubble trails and streamline effects), `Start`, `Finish`, `Overview` (tracks the leader so athletes never swim out of frame) and **`Free`** orbit camera (drag to rotate, scroll to zoom, right-drag/pinch to pan anywhere).
+  - Smooth cinematic transitions between presets and one-click fullscreen.
+  - Keyboard shortcuts: **`1`–`7`** switch cameras, **`Space`** starts/pauses the race.
+- **Start & finish ceremony**: amber standby → red set → green start lights synced across a poolside signal tree, 8 starting-block LED strips and touchpads, plus synthesized Web Audio start horn and touchpad chimes (toggleable).
+- **Hi-DPI live LED scoreboard**: rank medals, lane capsules, progress bars, start light indicator and live margin (`LEAD` / `-0.8m`). Winner triggers gold + lane-color fireworks and a clean champion banner.
+- **Auto-hiding settings panel**: starting a race collapses the left setup panel automatically for an unobstructed view.
+- **Clean language modes**: UI labels and banners render strictly in the selected language (pure English or pure Chinese).
 
 ---
 
-## 🚀 本地运行（三选一）
+## 🚀 Run Locally (Pick One)
 
-> **不要直接双击 `index.html` 用 `file://` 打开**：浏览器安全策略会拦截 ES Module、`.wasm` 与 `.glb` 模型的加载，请通过下面任意一种本地服务器打开。
+> **Do not open `index.html` directly via `file://`.** Browser security blocks ES Modules, `.wasm` and `.glb` model loading over `file://`. Use any of the local servers below instead.
 
-### 方式 1：双击启动脚本（Windows 推荐，无需安装 Node）
-- 双击 **`启动AquaTrack.bat`**（自动启动带 Range 支持的服务器并打开浏览器）。
-- 或双击 **`启动 Pro Swim Tracker.bat`**（后台最小化运行服务器并打开页面）。
-- 关闭黑色命令行窗口即停止服务器。
+### Option 1: Double-click a Windows launcher (easiest, no Node required)
+- Double-click **`启动AquaTrack.bat`** — starts the server (with HTTP Range support) and opens the browser.
+- Or double-click **`启动 Pro Swim Tracker.bat`** — starts the server minimized in the background and opens the page.
+- Close the console window to stop the server.
 
-### 方式 2：使用 Python（3.8+，零第三方依赖）
+### Option 2: Python (3.8+, zero third-party packages)
 ```bash
 python serve_pool.py
-# 或指定端口：
+# Custom port:
 python serve_pool.py --port 8080
-# 兼容旧的位置参数写法：python serve_pool.py 8080
+# Legacy positional port is also supported:
+python serve_pool.py 8080
 ```
-浏览器打开 `http://127.0.0.1:8080/`。
+Then open `http://127.0.0.1:8080/`.
 
-### 方式 3：使用 Node.js（18+，零第三方依赖，无需 `npm install`）
+### Option 3: Node.js (18+, zero dependencies, no `npm install` needed)
 ```bash
 npm run dev
-# 指定端口与监听地址：
+# Custom port and host:
 npm run dev -- --port 8080 --host 0.0.0.0
-# 也可以直接：node server.mjs --port 8080
+# Or directly:
+node server.mjs --port 8080
 ```
-默认监听 `http://127.0.0.1:7100/`。
+Default URL: `http://127.0.0.1:7100/`.
 
-### 手机同一 Wi-Fi 访问
-1. 右键以**管理员身份**运行 PowerShell 执行 `allow_phone_access.ps1`（自动放行防火墙端口 8080、自动获取本机局域网 IP，并在未启动服务器时自动以 `0.0.0.0` 启动服务器）。
-2. 手机连接同一 Wi-Fi，浏览器打开脚本打印的 `http://<电脑局域网IP>:8080/`。
+### Open on your phone (same Wi-Fi)
+1. Right-click `allow_phone_access.ps1` and **Run with PowerShell (as Administrator)**.
+2. The script opens the inbound firewall port (default TCP 8080), auto-detects your PC's LAN IPv4 address (no hardcoded IP), and starts `serve_pool.py --host 0.0.0.0` if a server is not already listening.
+3. On your phone (same Wi-Fi), open the printed `http://<LAN-IP>:8080/` address.
 
 ---
 
-## 🌐 部署到 GitHub Pages
+## 🌐 Hosting on GitHub Pages
 
-项目已内置空的 **`.nojekyll`** 文件（跳过 Jekyll 构建，确保所有文件原样托管），所有资源路径均为**相对路径**，已实测部署在子路径（如 `/aquatrack/`）下零 404。
+This site is already deployed at:
+**`https://jackliang2024-bot.github.io/pro-swim-tracker/`**
 
-### 准备干净的上传目录（推荐）
+If you fork this repository or publish under your own account:
 
-如果你是在包含原始素材的完整工作目录里操作，先运行一次：
+1. Push the repository to GitHub. The included **`.gitignore`** excludes all raw source assets, oversized 8K textures, local backups and old prototypes (exact same 36-file set verified).
+2. A blank **`.nojekyll`** file is included so GitHub serves files directly without Jekyll processing. All asset paths are relative and tested under sub-path hosting with zero 404s.
+3. In your repository on GitHub, go to **Settings → Pages → Build and deployment**:
+   - **Source**: `Deploy from a branch`
+   - **Branch**: `main` and **`/ (root)`**, then click **Save**.
+4. Wait 1–3 minutes. Your site will be live at `https://<username>.github.io/<repo>/`.
 
-```bash
-python prepare_github.py
-```
-
-它会把网站真正运行所需的文件复制到根目录下的 **`github-upload/`** 文件夹（不会删除或修改你本地任何文件）。直接上传 `github-upload/` 里面的内容即可。
-
-### 方法一：用 Git 命令行上传（最稳妥，自动包含隐藏文件）
-
-把整个仓库上传到 GitHub（`.gitignore` 已自动排除约 2 GB 的原始素材、284 MB 8K 贴图、本地备份与旧原型文件）：
-
-```bash
-git init
-git add .
-git status          # 建议确认一下没有超过 25 MB 的文件
-git commit -m "Initial release: AquaTrack Pro Swim Tracker"
-git branch -M main
-git remote add origin https://github.com/<你的用户名>/<仓库名>.git
-git push -u origin main
-```
-
-> 若使用 `git` 上传仓库根目录，`github-upload/` 已在 `.gitignore` 中被忽略，不会重复入库。
-
-### 方法二：不用命令行，直接在 GitHub 网页上传
-
-1. 在 GitHub 新建一个空仓库（不要勾选自动生成 README，避免冲突）。
-2. 打开仓库页面 → **Add file → Upload files**，把 **`github-upload/` 文件夹里的所有内容**（包括 `.nojekyll` 和 `.gitignore` 两个点开头的文件）拖进去。
-3. 点击 **Commit changes**。
-   - 注意：不要把 `github-upload` 这层外层文件夹本身传上去，要保证仓库根目录直接是 `index.html`、`.nojekyll` 等文件。
-
-### 开启 GitHub Pages
-
-1. 进入仓库 **Settings → Pages**（左侧菜单 Code and automation → Pages）。
-2. **Build and deployment → Source** 选择 **`Deploy from a branch`**。
-3. **Branch** 选择 **`main`**，文件夹选择 **`/ (root)`**，点击 **Save**。
-4. 等 1–3 分钟部署完成，访问：
-   `https://<你的用户名>.github.io/<仓库名>/`
-
-> 因为 GitHub Pages 自带 HTTPS，手机/电脑的摄像头与 MediaPipe 姿态分析在线上也能正常使用。
-> 首次打开页面需要联网加载公共 CDN（Tailwind CSS、Chart.js、Lucide 图标、Supabase JS 客户端与 MediaPipe 模型）。
+> First load requires internet access to public CDNs for Tailwind CSS, Chart.js, Lucide icons, the Supabase JS client and MediaPipe model files. GitHub Pages provides HTTPS, so camera capture and MediaPipe work online.
 
 ---
 
-## ☁️ 云同步与公共排行榜（Supabase，可选）
+## ☁️ Cloud Sync & Public Leaderboard (Optional Supabase)
 
-**访客模式（Guest Mode）开箱即用**：成绩、PB、训练日志、目标、头像等全部保存在浏览器 `localStorage` 中，不联网也能正常使用全部核心功能。
+**Guest Mode works 100% offline out of the box.** Swim logs, PBs, training logs, goals and avatar are stored in browser `localStorage` on each visitor's own device. Visitors never see your personal local data.
 
-### 当前仓库默认配置的说明
-`cloud.js` 中预填的 Supabase 项目地址（`https://awarhwsvwhcbvqvzpneq.supabase.co`）在测试时已无法通过 DNS 解析（通常表示该免费项目已被删除或回收）。页面已经做了**友好降级处理**：
+### Status of the pre-configured Supabase project
+The default `SUPABASE_URL` currently in `cloud.js` no longer resolves via DNS (the free project was likely deleted or recycled). The app handles this gracefully:
 
-- Public Leaderboard 会自动显示离线提示，并有 30 秒失败冷却（不会反复请求报错）；
-- 本地记录、PB 和下方的 **Weekly Challenge** 完全不受影响。
+- The Public Leaderboard shows a friendly offline notice with a **30-second failure cooldown** (no repeated failing requests).
+- Local logs, PBs and the **Weekly Challenge** work normally.
 
-### 如何开启你自己的云端账号同步 + 全球公共排行榜
+### Connect your own Supabase project
+An idempotent setup script **`supabase_setup.sql`** is included (tables, Row Level Security policies, and the `get_public_leaderboard` RPC):
 
-本仓库附带了一键建表脚本 **`supabase_setup.sql`**（包含数据表、行级安全策略 RLS 与 `get_public_leaderboard` RPC）：
-
-1. 到 [supabase.com](https://supabase.com) 新建一个免费项目。
-2. 打开左侧 **SQL Editor → New query**，把 `supabase_setup.sql` 的全部内容粘贴进去，点击 **Run**。
-3. 打开 **Project Settings → API**，复制 **Project URL** 和 **Publishable / anon public key**。
-4. 打开 `cloud.js` 第 **28–29 行**，替换：
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor → New query**, paste the contents of `supabase_setup.sql`, and click **Run**.
+3. In **Project Settings → API**, copy your **Project URL** and **Publishable (anon) key**.
+4. Replace lines **28–29** of `cloud.js`:
    ```js
-   var SUPABASE_URL = '你的 Project URL';
-   var SUPABASE_KEY = '你的 publishable / anon key';
+   var SUPABASE_URL = 'YOUR_PROJECT_URL';
+   var SUPABASE_KEY = 'YOUR_PUBLISHABLE_OR_ANON_KEY';
    ```
-5. （如需邮箱登录跳转正常）在 Supabase **Authentication → URL Configuration** 中：
-   - Site URL 填 `https://<你的用户名>.github.io/<仓库名>/`
-   - Redirect URLs 添加 `https://<你的用户名>.github.io/<仓库名>/**`（本地调试可再加 `http://127.0.0.1:8080/**`）。
+5. In **Authentication → URL Configuration**, set your Site URL and Redirect URLs to match your GitHub Pages URL (e.g. `https://<username>.github.io/<repo>/**`).
 
-**安全提醒**：
-- `cloud.js` 里只能放 `publishable` / `anon` key（设计上就可以公开，数据库安全靠上面的 RLS 策略保证）。
-- **千万不要**把 `service_role` key 或 `sb_secret_...` 写进任何前端文件或上传到 GitHub！
-- 公开排行榜只同步用户主动开启“公开”后共享的**昵称和各项目最好成绩**，私人训练明细只保存在该用户自己的数据行中（RLS 隔离）。
+**Security rules**
+- Only use `publishable` / `anon` keys in `cloud.js` (designed to be public; access is enforced by the RLS policies in `supabase_setup.sql`).
+- **Never** place admin `service_role` or secret keys in front-end files or commit them to GitHub.
+- The public leaderboard only syncs **nickname + best time per event** for users who explicitly opt in. Full swim logs stay isolated to each owner's rows via RLS.
 
 ---
 
-## 🔒 隐私与 API Key 说明
+## 🔒 Privacy & API Keys
 
-- 本仓库代码中**不包含任何私密 API 密钥**（已扫描确认）。
-- AI 大模型对话使用的 OpenAI / OpenRouter 等 Key，由每位访问者自己在页面设置中填写，仅保存在其个人浏览器的 `localStorage`，不会上传。
-- 默认 AI 接口地址支持 OpenAI 兼容接口（如 `https://api.openai.com/v1`、`https://openrouter.ai/api/v1` 或本机 LM Studio `http://localhost:1234/v1`）。
-- AI Motion Analysis 的姿态估计在浏览器本地通过 MediaPipe 完成，上传的视频文件不会发送到任何服务器。
+- This repository contains **no private API secrets** (scanned before publishing).
+- LLM keys (OpenAI, OpenRouter, or local LM Studio at `http://localhost:1234/v1`) are entered by each user in their own browser settings and stored only in their browser's `localStorage`.
+- Pose estimation in AI Motion Analysis runs locally in the browser via MediaPipe; uploaded videos are never uploaded to a server.
 
 ---
 
-## 📁 项目目录结构与 `.gitignore` 说明
+## 📁 Project Structure & What Stays Local
 
-发布到 GitHub 所需的文件（`github-upload/` 中的内容）：
+Files included in the GitHub repository (36 files, ~22.4 MB):
 
 ```text
-index.html                  # 主站入口（16 个功能页面）
-race.html                   # 新版 3D Race Simulator
-ai-analysis.js              # 本地 MediaPipe 姿态分析
-ai-demo.js                  # AI 动作纠正 3D 示范与水体效果
+index.html                  # Main entry (16 feature modules)
+race.html                   # 8-lane 3D Race Simulator
+ai-analysis.js              # Local MediaPipe pose analysis
+ai-demo.js                  # 3D technique reference demo
 challenge.js                # Weekly Challenge
-cloud.js                    # Supabase 云同步与公共排行榜（含离线降级）
-i18n.js                     # 中英文国际化
-weekly-card.js              # 周报卡 Canvas 生成与下载
-serve_pool.py               # Python 本地服务器（支持 HTTP Range / wasm / 大模型分块）
-server.mjs                  # Node 零依赖本地服务器（支持 Range 与 CLI 端口转发）
-package.json                # npm run dev / start 脚本
-supabase_setup.sql          # 一键建库 SQL（表 + RLS + 排行榜 RPC）
-启动AquaTrack.bat           # Windows 一键启动
-启动 Pro Swim Tracker.bat   # Windows 一键后台启动并打开页面
-allow_phone_access.ps1      # 手机局域网访问防火墙配置脚本
-prepare_github.py           # 重新生成 github-upload/ 发布目录的脚本
+cloud.js                    # Supabase sync + public leaderboard (with offline fallback)
+i18n.js                     # English / Chinese localization
+weekly-card.js              # Canvas weekly recap card & PNG download
+serve_pool.py               # Python local server (HTTP Range support, correct MIME types)
+server.mjs                  # Zero-dependency Node local server (Range + CLI port forwarding)
+package.json                # npm run dev / start scripts
+supabase_setup.sql          # One-shot SQL schema, RLS and leaderboard RPC
+prepare_github.py           # Regenerates the clean github-upload/ folder
+启动AquaTrack.bat           # Windows double-click launcher
+启动 Pro Swim Tracker.bat   # Windows minimized-background launcher
+allow_phone_access.ps1      # Phone-over-Wi-Fi firewall helper script
 README.md
 .gitignore
 .nojekyll
 race_assets/
-  azure_swimming_pool_pripyat.glb        # 游泳馆模型 (~15.4 MB)
-  swimmer.glb                           # 泳者骨骼蒙皮模型 (~3.6 MB)
-  engine/                               # Three.js 运行时、GLTFLoader、OrbitControls、fx 及 v3 引擎
-    v3/poolside/                        # 水体高度场 wasm、波形贴图与来源说明 SOURCE_NOTICE.txt
-  utils/BufferGeometryUtils.js          # GLTFLoader 依赖的几何工具模块
+  azure_swimming_pool_pripyat.glb        # Venue model (~15.4 MB)
+  swimmer.glb                           # Swimmer skinned model (~3.6 MB)
+  engine/                               # Three.js core, loaders, fx and v3 engine modules
+    v3/poolside/                        # Water heightfield wasm, wave texture & SOURCE_NOTICE.txt
+  utils/BufferGeometryUtils.js          # Dependency of GLTFLoader.js
 ```
 
-### 只留在本地、不上传 GitHub 的内容（已由 `.gitignore` 排除）
+### Excluded from Git (kept safely on your local machine only)
 
-- `assests/`（约 721 MB 原始素材，含两张约 284 MB 的 8K NormalDX/GL 贴图，**超过 GitHub 单文件 100 MB 硬限制**）
-- `pool tiles/`（约 669 MB 贴图源文件，同样含 284 MB 超大贴图）
-- `new swimming pool/`、`java_pool/`、`env/`（源模型与未使用的 `.exr` 环境贴图）
-- `backups/`（历次本地修改备份）
-- `race_assets/swimmer_01_...` 至 `swimmer_08_...` 共 8 个静态姿势 GLB（代码无引用，约 33 MB）
-- `race_assets/olympic_swimming_venue.glb`、`starting_block.glb`（未被当前页面引用）
-- `race_v2.html`、`race_v3.html`、`index.html.bak`、`race_assets.zip`、本地对比截图 `race_*.png`
-- `_qa*/`、`github-upload/`、`node_modules/` 等
+`.gitignore` keeps the following out of GitHub — **none of your local files are deleted**:
 
-以上排除仅针对 Git 上传，**你本地硬盘上的这些文件一个都不会被删除**。
+- `assests/` (~721 MB of source assets, including two ~284 MB 8K normal maps — **above GitHub's 100 MB per-file hard limit**)
+- `pool tiles/` (~669 MB texture sources, also containing ~284 MB maps)
+- `new swimming pool/`, `java_pool/`, `env/` (source models and unused `.exr` environment maps)
+- `backups/` (local snapshots from development)
+- Unused static pose GLBs (`swimmer_01_*` … `swimmer_08_*`), `olympic_swimming_venue.glb`, `starting_block.glb`
+- Old prototypes `race_v2.html`, `race_v3.html`, `index.html.bak`, `race_assets.zip`, local comparison images `race_*.png`
+- `github-upload/`, `node_modules/` and temporary test folders
 
----
-
-## 🙌 素材与开源许可 / Asset Credits
-
-- **Three.js**（MIT License）：`race_assets/engine/three.module.js` 及 `GLTFLoader.js` / `OrbitControls.js` / `BufferGeometryUtils.js`。
-- **水体系统**：高度场求解器 `ripples.wasm` 与 `wave.png` 来源于 Poolside Club（上游项目 `https://github.com/mike007jd/poolside-club`），具体来源与授权说明见 `race_assets/engine/v3/poolside/SOURCE_NOTICE.txt`。
-- **3D 模型**：场馆模型（`azure_swimming_pool_pripyat.glb`）与泳者模型（`swimmer.glb`）为项目既有资产。
-- ⚠️ **公开仓库前请确认**：将仓库设为 Public 即表示你确认有权公开分发上述模型与水体资产（或符合原作者的许可要求）。若版权/授权不确定，建议先将 GitHub 仓库保持为 **Private**（私有仓库同样可以开启 GitHub Pages，部分方案下 Pages 公开访问以账户套餐为准）。
+After editing code locally, run `python prepare_github.py` to refresh the clean `github-upload/` directory (it never touches anything outside that folder). With `.gitignore` in place, `git add -A` stages the exact same 36 runtime files.
 
 ---
 
-## English Quick Start
+## 🙌 Asset Credits & License Notes
 
-AquaTrack is a zero-build, static swim tracking web app with an 8-lane 3D Race Simulator and privacy-first, in-browser MediaPipe motion analysis.
-
-**Run locally**
-- Windows: double-click `启动AquaTrack.bat`.
-- Python: `python serve_pool.py --port 8080` → open `http://127.0.0.1:8080/`.
-- Node (no dependencies): `npm run dev` → open `http://127.0.0.1:7100/` (supports `-- --port <port> --host <host>` and HTTP Range).
-
-**Deploy to GitHub Pages**
-1. Push the repository to GitHub (`github-upload/` contains only the ~23 MB runtime files; large raw 8K textures and local backups are excluded via `.gitignore`). Run `python prepare_github.py` to regenerate that clean folder.
-2. In GitHub: **Settings → Pages → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**.
-3. Your site goes live at `https://<username>.github.io/<repo>/`. Sub-path hosting and HTTPS camera access are supported.
-
-**Optional cloud sync (Supabase)**
-- Guest mode works 100% offline via `localStorage`. The default Supabase URL in `cloud.js` is currently unreachable, and the public leaderboard gracefully falls back to an offline notice without affecting local data.
-- To enable your own cloud accounts and global leaderboard: create a Supabase project, run `supabase_setup.sql` in the SQL Editor, then put your new `Project URL` and `publishable` (anon) key into lines 28–29 of `cloud.js`. Never commit a `service_role` or `sb_secret_` key.
+- **Three.js** (MIT License): `three.module.js`, `GLTFLoader.js`, `OrbitControls.js` and `BufferGeometryUtils.js`.
+- **Water system**: `ripples.wasm` and `wave.png` originate from Poolside Club (`https://github.com/mike007jd/poolside-club`); provenance and permission notes are recorded in `race_assets/engine/v3/poolside/SOURCE_NOTICE.txt`.
+- **3D models**: venue (`azure_swimming_pool_pripyat.glb`) and swimmer (`swimmer.glb`) are existing project assets.
+- ⚠️ Before redistributing or switching to a public repository, make sure you have the right to publicly distribute these models and water assets (or that their original licenses allow it). If in doubt, keep your repository **Private**.
