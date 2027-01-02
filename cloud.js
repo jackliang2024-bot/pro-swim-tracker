@@ -25,8 +25,8 @@
   'use strict';
 
   /* ---------- 1. SETTINGS ------------------------------------------------- */
-  var SUPABASE_URL = 'https://awarhwsvwhcbvqvzpneq.supabase.co';
-  var SUPABASE_KEY = 'sb_publishable_E565HRaIHa4ZHMSivOXDIA_uVCSAtXw'; // publishable = safe in the browser
+  var SUPABASE_URL = 'https://dyuryoxcrmymmhbwzjpc.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_5a8ROSfeXtUoiaLAu9KVAQ_I73HZEsP'; // publishable = safe in the browser
   var SYNC_EVERY_MS = 60 * 1000;       // refresh from the cloud every minute
   var AGES = ['10U', '11-12', '13-14', '15-16', '17-18'];
   var OFFLINE_CLOUD_MSG = 'You seem to be offline, or the cloud service is temporarily unreachable. Guest Mode still works locally.';
@@ -454,9 +454,15 @@
       '<input id="cl-pass" type="password" autocomplete="current-password" placeholder="Password (8+ characters)" class="' + INPUT + '">' +
       '<div id="cl-msg" class="text-xs text-cyan-300"></div>' +
       '<div class="flex gap-2"><button class="' + B1 + ' flex-1" onclick="Cloud.doSignIn()">Sign in</button><button class="' + B2 + ' flex-1" onclick="Cloud.doSignUp()">Create account</button></div>' +
-      '<button class="' + B2 + ' w-full" onclick="Cloud.doGoogle()">Continue with Google</button>' +
+      '<button id="cl-google-btn" style="display:none" class="' + B2 + ' w-full" onclick="Cloud.doGoogle()">Continue with Google</button>' +
       '<div class="flex justify-between text-xs"><button class="text-cyan-300 underline" onclick="Cloud.doForgot()">Forgot password?</button><button class="text-slate-400 underline" onclick="Cloud.closeAuth()">Cancel</button></div></div>';
     document.body.appendChild(o);
+    try {
+      fetch(SUPABASE_URL + '/auth/v1/settings', {headers: {apikey: SUPABASE_KEY}})
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (s) { var gb = $('cl-google-btn'); if (gb && s && s.external && s.external.google) gb.style.display = ''; })
+        .catch(function () {});
+    } catch (e) {}
   };
   C.closeAuth = function () { var o = $('cl-auth'); if (o) o.remove(); };
   C.openAccount = function () {

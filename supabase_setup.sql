@@ -110,18 +110,24 @@ stable
 security definer
 set search_path = public
 as $$
-  select r.nickname, min(r.best_sec) as best_sec
+  select r.nickname as nickname, min(r.best_sec) as best_sec
   from public.public_results r
   where r.dist = p_dist
     and r.stroke = p_stroke
     and r.course = p_course
-  group by r.nickname
-  order by best_sec asc
+  group by 1
+  order by 2 asc
   limit least(greatest(coalesce(p_limit, 50), 1), 200);
 $$;
 
 grant execute on function public.get_public_leaderboard(text, text, text, integer)
   to anon, authenticated;
+
+-- Explicit table & sequence privileges (on top of RLS policies above)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.user_settings, public.swim_logs, public.public_results to authenticated;
+grant select on public.public_results to anon;
+grant usage, select on all sequences in schema public to authenticated;
 
 -- 5. Optional: allow Google / email sign-in in Supabase Dashboard -> Authentication -> Providers.
 --    For GitHub Pages, add your Pages URL (e.g. https://<username>.github.io) to
