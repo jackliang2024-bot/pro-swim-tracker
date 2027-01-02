@@ -134,11 +134,16 @@
   function pushSettings() {
     return sb.from('user_settings').upsert({user_id: user.id, settings: localSettings(), updated_at: new Date().toISOString()}, {onConflict: 'user_id'});
   }
-  function bests(list) { // best time per event
-    var m = {};
-    list.forEach(function (s) {
-      var k = s.dist + '|' + s.stroke + '|' + s.course;
-      if (!m[k] || s.timeSec < m[k].best_sec) m[k] = {dist: s.dist, stroke: s.stroke, course: s.course, best_sec: s.timeSec};
+  function bests(list) { // best REAL time per event (Race Simulator 'Simulation' swims never go to public leaderboard)
+    var m = {}, okCourses = {LCM: 'LCM', SCM: 'SCM', SCY: 'SCY'};
+    (list || []).forEach(function (s) {
+      if (!s || s.wtype === 'Simulation') return;
+      var c = okCourses[String(s.course || '').toUpperCase()];
+      var t = Number(s.timeSec);
+      var d = String(s.dist == null ? '' : s.dist);
+      if (!c || !(t > 0 && t < 36000) || !/^\d+$/.test(d)) return;
+      var k = d + '|' + s.stroke + '|' + c;
+      if (!m[k] || t < m[k].best_sec) m[k] = {dist: d, stroke: String(s.stroke), course: c, best_sec: t};
     });
     return m;
   }

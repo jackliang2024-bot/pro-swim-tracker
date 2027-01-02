@@ -118,33 +118,39 @@ If you fork this repository or publish under your own account:
 
 ---
 
-## ☁️ Cloud Sync & Public Leaderboard (Optional Supabase)
+## ☁️ Cloud Sync & Public Leaderboard (Supabase)
 
-**Guest Mode works 100% offline out of the box.** Swim logs, PBs, training logs, goals and avatar are stored in browser `localStorage` on each visitor's own device. Visitors never see your personal local data.
+AquaTrack works in two modes:
 
-### Status of the pre-configured Supabase project
-The default `SUPABASE_URL` currently in `cloud.js` no longer resolves via DNS (the free project was likely deleted or recycled). The app handles this gracefully:
+1. **Guest Mode (default, 100% local & offline-capable)** — swim logs, PBs, training logs, goals and avatar stay in the visitor's own browser `localStorage`. Visitors never see your personal local data, and they can try the app immediately using the built-in **Demo Mode** without creating an account.
+2. **Cloud accounts & global Public Leaderboard (connected on the live site)** — the hosted site at `https://jackliang2024-bot.github.io/pro-swim-tracker/` is connected to a Supabase project configured in `cloud.js` (lines 28–29, using a public `sb_publishable_` key protected by Row Level Security).
 
-- The Public Leaderboard shows a friendly offline notice with a **30-second failure cooldown** (no repeated failing requests).
-- Local logs, PBs and the **Weekly Challenge** work normally.
+### Live cloud behavior & safeguards
+- **Instant sign-up**: email/password accounts sign in immediately (`Confirm email` is disabled on this deployment so visitors never get stuck behind low-quota default emails).
+- **Privacy enforced by Postgres RLS**: every table (`swim_logs`, `user_settings`, `public_results`) has Row Level Security enabled and policies scoped to `auth.uid() = user_id`. Anonymous or other users cannot read, insert, or modify another user's private rows (verified with two independent real user JWTs).
+- **What appears on Public Leaderboard**: only **nickname + best real time per event** (`get_public_leaderboard` RPC returns only `nickname` and `best_sec`, never `user_id`), and only for signed-in users who explicitly turn on "Show my best times publicly". Simulation swims (`wtype: 'Simulation'`) are excluded from public bests.
+- **Google sign-in button auto-adapts**: the auth modal probes `/auth/v1/settings` and only shows "Continue with Google" if the Google provider is enabled in Supabase (email/password only by default).
+- **Graceful offline fallback**: if the cloud is unreachable or a free Supabase project is paused, the leaderboard shows a friendly message with a 30-second cooldown while local logs and the Weekly Challenge keep working.
 
-### Connect your own Supabase project
-An idempotent setup script **`supabase_setup.sql`** is included (tables, Row Level Security policies, and the `get_public_leaderboard` RPC):
+### Connect your own Supabase project (for forks / self-hosting)
+To point a copy of this site at **your own** Supabase database:
 
-1. Create a free project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor → New query**, paste the contents of `supabase_setup.sql`, and click **Run**.
-3. In **Project Settings → API**, copy your **Project URL** and **Publishable (anon) key**.
-4. Replace lines **28–29** of `cloud.js`:
+1. Create a free project at [supabase.com](https://supabase.com) and note its Project URL and **Publishable** key (`sb_publishable_...`).
+2. In Supabase **SQL Editor**, run the full contents of `supabase_setup.sql` (creates tables, indexes, RLS policies, explicit grants and the `get_public_leaderboard` RPC; safe to re-run without deleting data).
+3. Replace lines **28–29** of `cloud.js`:
    ```js
-   var SUPABASE_URL = 'YOUR_PROJECT_URL';
-   var SUPABASE_KEY = 'YOUR_PUBLISHABLE_OR_ANON_KEY';
+   var SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
+   var SUPABASE_KEY = 'YOUR_PUBLISHABLE_KEY';
    ```
-5. In **Authentication → URL Configuration**, set your Site URL and Redirect URLs to match your GitHub Pages URL (e.g. `https://<username>.github.io/<repo>/**`).
+4. In Supabase **Authentication → URL Configuration**:
+   - **Site URL**: `https://<your-username>.github.io/<your-repo>/`
+   - **Redirect URLs**: add `https://<your-username>.github.io/<your-repo>/` and (for local testing) `http://127.0.0.1:8080/**`
+5. Choose your email-confirmation setting in **Authentication → Sign In / Providers**:
+   - `Confirm email` **off**: instant sign-up, no dependency on email delivery (recommended for small community sites).
+   - `Confirm email` **on**: users must click a verification email link. In this case **configure a custom SMTP provider** (e.g. Resend free tier) under **Project Settings → Authentication → SMTP Settings**, because Supabase's built-in sender has very low hourly rate limits for external addresses.
+6. Enable Google sign-in optionally under **Authentication → Providers → Google** (the front-end button appears automatically once enabled).
 
-**Security rules**
-- Only use `publishable` / `anon` keys in `cloud.js` (designed to be public; access is enforced by the RLS policies in `supabase_setup.sql`).
-- **Never** place admin `service_role` or secret keys in front-end files or commit them to GitHub.
-- The public leaderboard only syncs **nickname + best time per event** for users who explicitly opt in. Full swim logs stay isolated to each owner's rows via RLS.
+> **Supabase Free tier note**: free projects automatically **pause after 7 days with no API activity** — data is not lost; clicking **Restore** in the Supabase dashboard brings the project back within a couple of minutes. Active site traffic keeps a project awake.
 
 ---
 
