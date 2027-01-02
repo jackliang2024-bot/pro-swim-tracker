@@ -17,7 +17,7 @@
 A pure front-end swim training and competition platform: PB & time tracking, pace conversion, time standards, training logs, an 8-lane **3D Race Simulator**, and privacy-first **local AI motion analysis**. Zero build step and no backend server required — hosted directly on **GitHub Pages**.
 
 - **Pure static app**: HTML, CSS and native ES Modules JavaScript.
-- **Compact release**: ~22.4 MB total across 36 runtime files; largest single file ~15.4 MB (well below GitHub's 100 MB limit and the 25 MB browser-upload limit).
+- **Compact release**: ~22.6 MB total across 40 files; largest single file ~15.4 MB (well below GitHub's 100 MB limit and the 25 MB browser-upload limit).
 - **Bilingual UI**: one-click **English / 中文** switch across the main site and the simulator (pure target language, no mixed UI strings).
 
 ---
@@ -107,7 +107,7 @@ This site is already deployed at:
 
 If you fork this repository or publish under your own account:
 
-1. Push the repository to GitHub. The included **`.gitignore`** excludes all raw source assets, oversized 8K textures, local backups and old prototypes (exact same 36-file set verified).
+1. Push the repository to GitHub. The included **`.gitignore`** excludes all raw source assets, oversized 8K textures, local backups and old prototypes (exact same 40-file set verified).
 2. A blank **`.nojekyll`** file is included so GitHub serves files directly without Jekyll processing. All asset paths are relative and tested under sub-path hosting with zero 404s.
 3. In your repository on GitHub, go to **Settings → Pages → Build and deployment**:
    - **Source**: `Deploy from a branch`
@@ -158,7 +158,7 @@ An idempotent setup script **`supabase_setup.sql`** is included (tables, Row Lev
 
 ## 📁 Project Structure & What Stays Local
 
-Files included in the GitHub repository (36 files, ~22.4 MB):
+Files included in the GitHub repository (40 files, ~22.56 MB):
 
 ```text
 index.html                  # Main entry (16 feature modules)
@@ -167,7 +167,8 @@ ai-analysis.js              # Local MediaPipe pose analysis
 ai-demo.js                  # 3D technique reference demo
 challenge.js                # Weekly Challenge
 cloud.js                    # Supabase sync + public leaderboard (with offline fallback)
-i18n.js                     # English / Chinese localization
+i18n.js                     # English / Chinese localization (browser-language default)
+launch-kit.js               # Welcome guide, isolated Demo Mode, Privacy & Credits modals
 weekly-card.js              # Canvas weekly recap card & PNG download
 serve_pool.py               # Python local server (HTTP Range support, correct MIME types)
 server.mjs                  # Zero-dependency Node local server (Range + CLI port forwarding)
@@ -178,6 +179,9 @@ prepare_github.py           # Regenerates the clean github-upload/ folder
 启动 Pro Swim Tracker.bat   # Windows minimized-background launcher
 allow_phone_access.ps1      # Phone-over-Wi-Fi firewall helper script
 README.md
+LICENSE                     # MIT for original code (third-party assets excluded)
+CREDITS.md                  # Full asset attribution & license notices
+og-cover.jpg                # Social share cover image (Open Graph)
 .gitignore
 .nojekyll
 race_assets/
@@ -200,13 +204,27 @@ race_assets/
 - Old prototypes `race_v2.html`, `race_v3.html`, `index.html.bak`, `race_assets.zip`, local comparison images `race_*.png`
 - `github-upload/`, `node_modules/` and temporary test folders
 
-After editing code locally, run `python prepare_github.py` to refresh the clean `github-upload/` directory (it never touches anything outside that folder). With `.gitignore` in place, `git add -A` stages the exact same 36 runtime files.
+After editing code locally, run `python prepare_github.py` to refresh the clean `github-upload/` directory (it never touches anything outside that folder). With `.gitignore` in place, `git add -A` stages the exact same 40 files.
 
 ---
 
 ## 🙌 Asset Credits & License Notes
 
-- **Three.js** (MIT License): `three.module.js`, `GLTFLoader.js`, `OrbitControls.js` and `BufferGeometryUtils.js`.
-- **Water system**: `ripples.wasm` and `wave.png` originate from Poolside Club (`https://github.com/mike007jd/poolside-club`); provenance and permission notes are recorded in `race_assets/engine/v3/poolside/SOURCE_NOTICE.txt`.
-- **3D models**: venue (`azure_swimming_pool_pripyat.glb`) and swimmer (`swimmer.glb`) are existing project assets.
-- ⚠️ Before redistributing or switching to a public repository, make sure you have the right to publicly distribute these models and water assets (or that their original licenses allow it). If in doubt, keep your repository **Private**.
+Original application code in this repository is released under the **MIT License** (`LICENSE`), with third-party assets explicitly excluded and governed by their own terms. Full details and links are in **[CREDITS.md](CREDITS.md)**, and AquaTrack visitors can also open them anytime from the site's footer **Asset Credits** link.
+
+- **Natatorium 3D model ("Azure Swimming Pool Pripyat")** — `race_assets/azure_swimming_pool_pripyat.glb`
+  - **Author**: **Ya** — [sketchfab.com/Yarik16](https://sketchfab.com/Yarik16)
+  - **Source**: [Azure Swimming Pool Pripyat on Sketchfab](https://sketchfab.com/3d-models/azure-swimming-pool-pripyat-0ff412bf322b4e1db0c97a4ebae17e62)
+  - **License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) (verified from `asset.extras` metadata embedded in the GLB file).
+  - **Changes made**: Materials, lighting and placement adapted and integrated into AquaTrack's 3D Race Simulator and venue engine.
+- **Swimmer base mesh** — `race_assets/swimmer.glb`
+  - AI-generated base mesh (`asset.generator: "3d_generator"`), obtained from a free/open usage source as confirmed by the project owner; no CC license string is embedded in the GLB. AquaTrack's joint rig, smooth skinning and procedural stroke animations are original code. Keep your original download record/license page for reference.
+- **Water heightfield & shaders** — `ripples.wasm` and `wave.png` adapted from [Poolside Club](https://github.com/mike007jd/poolside-club) (author `mike007jd`), integrated with the author's permission as recorded in `race_assets/engine/v3/poolside/SOURCE_NOTICE.txt`. Please review that notice alongside `CREDITS.md`.
+- **Three.js** (`three.module.js` and its `GLTFLoader.js` / `OrbitControls.js` / `BufferGeometryUtils.js` addons) — MIT License.
+
+## 🧭 Public-Launch Conveniences Built In
+
+- **First-visit Welcome card + isolated Demo Mode**: New visitors can load a rich sample swimmer profile with one click. Demo records live in a dedicated storage scope (`dataScope = 'demo'`) and are **never** mixed with real Guest/account PBs, never synced to cloud, and disappear from view on Exit Demo.
+- **Privacy & Terms and Asset Credits modals**: Linked in the site footer, fully bilingual, disclosing local storage, zero video uploads, third-party CDN/API calls and training-result disclaimers.
+- **Browser-language default**: First-time visitors default to Chinese for `zh` browser locales and English otherwise; manual language toggles are remembered.
+- **Social share cards**: Open Graph / Twitter Card meta tags with a 1200×630 cover (`og-cover.jpg`).

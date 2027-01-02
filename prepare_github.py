@@ -18,6 +18,7 @@ RELEASE_FILES = [
     'challenge.js',
     'cloud.js',
     'i18n.js',
+    'launch-kit.js',
     'weekly-card.js',
     # Servers & launchers
     'serve_pool.py',
@@ -30,6 +31,9 @@ RELEASE_FILES = [
     'allow_phone_access.ps1',
     # Docs & GitHub Pages config
     'README.md',
+    'LICENSE',
+    'CREDITS.md',
+    'og-cover.jpg',
     '.gitignore',
     '.nojekyll',
     # 3D models actually loaded by race.html / venue_v3.js / ai-demo.js

@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const ZH = {
+    "You seem to be offline, or the cloud service is temporarily unreachable. Guest Mode still works locally.": "你可能处于离线状态，或云端服务暂时无法连接。本地访客模式仍可正常使用。",
     "Practice Swim": "日常训练",
     "first swim logged": "首次成绩已录入",
     "No target set — add one in Goals": "尚未设定目标——到“目标”页添加",
@@ -1092,7 +1093,13 @@
 
   const storeText = new WeakMap();
   const storeAttr = new WeakMap();
-  let lang = 'en', mo = null, busy = false;
+  function browserDefaultLang() {
+    try {
+      const n = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      return /^zh/i.test(n) ? 'zh' : 'en';
+    } catch (e) { return 'en'; }
+  }
+  let lang = browserDefaultLang(), mo = null, busy = false;
 
   function translate(s) {
     if (typeof s !== 'string' || !s.trim()) return s;
@@ -1170,8 +1177,8 @@
     try { window.dispatchEvent(new CustomEvent('pst-lang-change', { detail: { lang } })); } catch (e) {}
   }
   function init() {
-    let saved = 'en';
-    try { saved = localStorage.getItem('aqua_lang') || 'en'; } catch (e) {}
+    let saved = browserDefaultLang();
+    try { saved = localStorage.getItem('aqua_lang') || browserDefaultLang(); } catch (e) {}
     if (mo) mo.disconnect();
     mo = new MutationObserver(() => {
       if (busy || lang !== 'zh' || !document.body) return;

@@ -29,6 +29,7 @@
   var SUPABASE_KEY = 'sb_publishable_E565HRaIHa4ZHMSivOXDIA_uVCSAtXw'; // publishable = safe in the browser
   var SYNC_EVERY_MS = 60 * 1000;       // refresh from the cloud every minute
   var AGES = ['10U', '11-12', '13-14', '15-16', '17-18'];
+  var OFFLINE_CLOUD_MSG = 'You seem to be offline, or the cloud service is temporarily unreachable. Guest Mode still works locally.';
 
   var sb = null;                        // the Supabase client (null = accounts unavailable)
   var user = null;                      // the signed-in user (null = Guest Mode)
@@ -341,26 +342,26 @@
     var f = authInputs(); if (!f.email || !f.pass) return authMsg('Enter your email and password.', true);
     authMsg('Signing in...'); wantMigrationOffer();
     var r = await sb.auth.signInWithPassword({email: f.email.trim(), password: f.pass});
-    if (r.error) return authMsg(isOffline(r.error) ? 'You seem to be offline.' : 'Could not sign in. Check your email and password, and make sure you confirmed your email.', true);
+    if (r.error) return authMsg(isOffline(r.error) ? OFFLINE_CLOUD_MSG : 'Could not sign in. Check your email and password, and make sure you confirmed your email.', true);
     C.closeAuth();
   };
   C.doSignUp = async function () {
     var f = authInputs(); if (!f.email || f.pass.length < 8) return authMsg('Enter your email and a password with at least 8 characters.', true);
     authMsg('Creating account...'); wantMigrationOffer();
     var r = await sb.auth.signUp({email: f.email.trim(), password: f.pass, options: {emailRedirectTo: redirectUrl()}});
-    if (r.error) return authMsg(isOffline(r.error) ? 'You seem to be offline.' : nice(r.error), true);
+    if (r.error) return authMsg(isOffline(r.error) ? OFFLINE_CLOUD_MSG : nice(r.error), true);
     if (r.data && r.data.session) { C.closeAuth(); return; }   // email confirmation is OFF: already signed in
     authMsg('Almost done! Open the email we sent and click the link, then come back and sign in. Your guest swims stay safely on this device. (If this email already has an account, use Sign in or Forgot password.)');
   };
   C.doGoogle = async function () {
     wantMigrationOffer();
     var r = await sb.auth.signInWithOAuth({provider: 'google', options: {redirectTo: redirectUrl()}});
-    if (r.error) authMsg('Google sign-in is not available: ' + nice(r.error), true);
+    if (r.error) authMsg(isOffline(r.error) ? OFFLINE_CLOUD_MSG : ('Google sign-in is not available: ' + nice(r.error)), true);
   };
   C.doForgot = async function () {
     var f = authInputs(); if (!f.email) return authMsg('Type your email first, then press Forgot password.', true);
     var r = await sb.auth.resetPasswordForEmail(f.email.trim(), {redirectTo: redirectUrl()});
-    authMsg(r.error ? nice(r.error) : 'If that email has an account, a reset link is on its way.', !!r.error);
+    authMsg(r.error ? (isOffline(r.error) ? OFFLINE_CLOUD_MSG : nice(r.error)) : 'If that email has an account, a reset link is on its way.', !!r.error);
   };
   C.signOut = async function () {
     if (!user) return;
@@ -516,7 +517,7 @@
     }
     paint('<p class="text-sm text-slate-400">Loading...</p>');
     sb.rpc('get_public_leaderboard', {p_dist: dist, p_stroke: stroke, p_course: course, p_limit: 50}).then(function (r) {
-      if (r.error) { lbLastFailAt = Date.now(); lbState = {key: '', rows: null}; return paint('<p class="text-sm text-slate-400">' + (isOffline(r.error) ? 'You seem to be offline.' : lbOfflineMsg) + '</p>'); }
+      if (r.error) { lbLastFailAt = Date.now(); lbState = {key: '', rows: null}; return paint('<p class="text-sm text-slate-400">' + (isOffline(r.error) ? OFFLINE_CLOUD_MSG : lbOfflineMsg) + '</p>'); }
       lbLastFailAt = 0;
       lbState = {key: key, rows: r.data || []}; paint(lbRows(lbState.rows));
     }, function () { lbLastFailAt = Date.now(); paint('<p class="text-sm text-slate-400">' + lbOfflineMsg + '</p>'); });
